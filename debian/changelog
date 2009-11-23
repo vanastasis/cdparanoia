@@ -1,8 +1,9 @@
 cdparanoia (3.10.2+debian-9) unstable; urgency=low
 
   * New maintainer (Closes: #543904)
+  * debian/control: add Vcs-*. 
 
- -- TANIGUCHI Takaki <takaki@debian.org>  Sat, 21 Nov 2009 16:41:52 +0900
+ -- TANIGUCHI Takaki <takaki@debian.org>  Mon, 23 Nov 2009 10:28:07 +0900
 
 cdparanoia (3.10.2+debian-8) unstable; urgency=low
 
