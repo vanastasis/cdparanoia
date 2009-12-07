@@ -6,8 +6,7 @@ Uploaders: TANIGUCHI Takaki <takaki@debian.org>,
 	Rogério Brito <rbrito@ime.usp.br>
 DM-Upload-Allowed: yes
 Build-Depends:
- debhelper (>= 7), autotools-dev, libcam-dev [kfreebsd-amd64 kfreebsd-i386],
- quilt
+ debhelper (>= 7), autotools-dev, libcam-dev [kfreebsd-amd64 kfreebsd-i386]
 Standards-Version: 3.8.3
 Vcs-Browser: http://git.debian.org/?p=pkg-opt-media/cdparanoia.git 
 Vcs-Git: git://git.debian.org/pkg-opt-media/cdparanoia.git
