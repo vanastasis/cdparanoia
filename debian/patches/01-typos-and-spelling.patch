@@ -1,4 +1,5 @@
 Author: A Costa <agcosta@gis.net>
+Author: Rogério Brito <rbrito@ime.usp.br>
 Description: Fixes some typos and spelling mistakes.
 
 --- a/cdparanoia.1
@@ -24,6 +25,45 @@ Description: Fixes some typos and spelling mistakes.
  makes are supported;
  .B cdparanoia
  can determine if the target drive is CDDA capable.
+@@ -24,12 +25,12 @@
+ .TP 
+ .B \-A --analyze-drive
+ Run and log a complete analysis of drive caching, timing and reading behavior;
+-verifies that cdparanoia is correctly modelling a sprcific drive's cache and
++verifies that cdparanoia is correctly modelling a specific drive's cache and
+ read behavior. Implies -vQL.
+ 
+ .TP
+ .B \-v --verbose
+-Be absurdly verbose about the autosensing and reading process. Good
++Be absurdly verbose about the auto-sensing and reading process. Good
+ for setup and debugging.
+ 
+ .TP
+@@ -46,7 +47,7 @@
+ 
+ .TP
+ .B \-L --log-debug [file]
+-Save detailed device autosense and debugging output to a file, default filename cdparanoia.log.
++Save detailed device auto-sense and debugging output to a file, default filename cdparanoia.log.
+ 
+ .TP
+ .B \-V --version
+@@ -54,12 +55,12 @@
+ 
+ .TP
+ .B \-Q --query
+-Perform CDROM drive autosense, query and print the CDROM table of
++Perform CDROM drive auto-sense, query and print the CDROM table of
+ contents, then quit.
+ 
+ .TP
+ .B \-s --search-for-drive
+-Forces a complete search for a cdrom drive, even if the /dev/cdrom link exists.
++Forces a complete search for a CDROM drive, even if the /dev/cdrom link exists.
+ 
+ .TP
+ .B \-h --help
 @@ -69,7 +70,7 @@
  
  .TP
@@ -97,7 +137,7 @@ Description: Fixes some typos and spelling mistakes.
  range. 
  .B This option should generally not be used.
  
-@@ -131,7 +138,7 @@
+@@ -131,13 +138,13 @@
  Force the interface backend to read from
  .B device
  rather than the first readable CDROM drive it finds.  This can be used
@@ -106,19 +146,39 @@ Description: Fixes some typos and spelling mistakes.
  proprietary).
  
  .TP
-@@ -158,13 +165,13 @@
+ .BI "\-k --force-cooked-device " device
+ This option forces use of the old 'cooked ioctl' kernel 
+-interface with the specified cdrom device.  The cooked ioctl interface
++interface with the specified CDROM device.  The cooked ioctl interface
+ is obsolete in Linux 2.6 if it is present at all.  
+ .B \-k 
+ cannot be used 
+@@ -149,22 +156,22 @@
+ 
+ .TP
+ .BI "\-g --force-generic-device " device
+-This option forces use of the old 'generic scsi' (sg) kernel 
+-interface with the specified generic scsi device. 
++This option forces use of the old 'generic SCSI' (sg) kernel
++interface with the specified generic SCSI device.
+ .B \-g 
+ cannot be used with
+ .BR \-k .
+ .B \-g
  may be used with
  .B \-d
- to explicitly set both the SCSI cdrom and
+-to explicitly set both the SCSI cdrom and
 -generic (sg) devices seperately. This option is only useful on
+-obsolete SCSI setups and when using the generic scsi (sg) driver. 
++to explicitly set both the SCSI carom and
 +generic (sg) devices separately. This option is only useful on
- obsolete SCSI setups and when using the generic scsi (sg) driver. 
++obsolete SCSI setups and when using the generic SCSI (sg) driver.
  
  .TP
  .BI "\-S --force-read-speed " number
  Use this option explicitly to set the read rate of the CD drive (where
 -supported).  This can reduce underruns on machines with slow disks, or
-+supported).  This can reduce underruns on machines which have slow disks, or
++supported).  This can reduce underruns on machines that have slow disks, or
  which are low on memory.
  
  .TP
@@ -198,7 +258,7 @@ Description: Fixes some typos and spelling mistakes.
 -tracks to read.  This argument is required. 
 +The span argument specifies which track, tracks, or subsections of
 +tracks to read.  This argument is required,
-+unless batch-mode is used (in bach-mode, cdparanoia will rip all traks if no span is given).
++unless batch-mode is used (in batch-mode, cdparanoia will rip all tracks if no span is given).
  .B NOTE:
  Unless the span is a simple number, it's generally a good idea to
  quote the span argument to protect it from the shell.
@@ -220,7 +280,7 @@ Description: Fixes some typos and spelling mistakes.
  offset is taken to be the start or end of the disc, respectively. Thus:
  
  .TP
-@@ -335,7 +353,7 @@
+@@ -335,18 +353,18 @@
  .B 2-4          
  Specifies ripping from the beginning of track 2 to the end of track 4.
  .P
@@ -229,7 +289,11 @@ Description: Fixes some typos and spelling mistakes.
  the shell.
  
  .SH EXAMPLES
-@@ -346,7 +364,7 @@
+ 
+ A few examples, protected from the shell:
+ .TP
+-Query only with exhaustive search for a drive and full reporting of autosense:
++Query only with exhaustive search for a drive and full reporting of auto-sense:
  .P
         cdparanoia -vsQ
  .TP
