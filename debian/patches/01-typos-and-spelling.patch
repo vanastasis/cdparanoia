@@ -1,7 +1,9 @@
 Author: A Costa <agcosta@gis.net>
+Author: Torquil Macdonald Sørensen <torquil@gmail.com>
 Author: Rogério Brito <rbrito@ime.usp.br>
 Description: Fixes some typos and spelling mistakes.
 Bug-Debian: http://bugs.debian.org/552209
+Bug-Debian: http://bugs.debian.org/572482
 Forwarded: yes
 Last-Updated: 2010-11-06
 
