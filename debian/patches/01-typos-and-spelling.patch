@@ -1,6 +1,8 @@
 Author: A Costa <agcosta@gis.net>
 Author: Rogério Brito <rbrito@ime.usp.br>
 Description: Fixes some typos and spelling mistakes.
+Bug-Debian: http://bugs.debian.org/552209
+Forwarded: yes
 
 --- a/cdparanoia.1
 +++ b/cdparanoia.1
