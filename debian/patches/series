@@ -6,3 +6,5 @@
 06-autoconf.patch
 07-jpmanfix.patch
 cdparanoia-force-progress-bar.diff
+cdparanoia_memleak_fix.patch
+cdparanoia_optimize_scan.patch
