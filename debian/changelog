@@ -1,3 +1,11 @@
+cdparanoia (3.10.2+debian-10.1) unstable; urgency=medium
+
+  * Non-maintainer upload with maintainer's consent.
+  * Urgency "medium" for transition-related RC bug fix.
+  * Fix FTBFS on kfreebsd caused by libcam API changes.  (Closes: #660403)
+
+ -- Adam D. Barratt <adam@adam-barratt.org.uk>  Wed, 29 Feb 2012 18:34:44 +0000
+
 cdparanoia (3.10.2+debian-10) unstable; urgency=low
 
   [ Rogério Brito ]
