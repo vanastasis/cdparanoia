@@ -22,7 +22,7 @@ License: GPL-2+
  On Debian systems, the complete text of the GNU General Public License
  can be found in /usr/share/common-licenses/GPL-2 file.
 
-Files: interface/*, paranoia/*
+Files: interface/* paranoia/*
 Copyright: (C) 1999-2008 Monty <paranoia@xiph.org>
 License: LGPL-2.1+
  This library is free software; you can redistribute it and/or
