@@ -1,3 +1,14 @@
+cdparanoia (3.10.2+debian-11.1) unstable; urgency=medium
+
+  [ Manuel A. Fernandez Montecelo ]
+  * Non-maintainer upload.
+  * d/control: Drop obsolete "DM-Upload-Allowed: yes"
+
+  [ Helmut Grohne ]
+  * Fix FTCBFS: Pass --host= to ./configure rather than CC=. (Closes: #872639)
+
+ -- Manuel A. Fernandez Montecelo <mafm@debian.org>  Fri, 17 Nov 2017 22:00:09 +0100
+
 cdparanoia (3.10.2+debian-11) unstable; urgency=low
 
   [ TANIGUCHI Takaki ]
