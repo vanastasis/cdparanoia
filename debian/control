@@ -20,20 +20,6 @@ Description: audio extraction tool for sampling CDs
  cdda2wav, cdparanoia goes to great lengths to try to extract the audio
  information without any artifacts such as jitter.
 
-Package: cdparanoia-dbg
-Section: debug
-Priority: optional
-Architecture: any
-Depends:
- ${misc:Depends}, libcdparanoia0 (= ${binary:Version}),
- libcdparanoia-dev (= ${binary:Version})
-Description: audio extraction tool for sampling CDs (debug)
- An audio extraction tool for sampling CDs. Unlike similar programs such as
- cdda2wav, cdparanoia goes to great lengths to try to extract the audio
- information without any artifacts such as jitter.
- .
- This package contains the debugging symbols.
-
 Package: libcdparanoia0
 Section: libs
 Architecture: any
