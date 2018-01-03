@@ -1,3 +1,9 @@
+cdparanoia (3.10.2+debian-12) UNRELEASED; urgency=medium
+
+  * wip 
+
+ -- TANIGUCHI Takaki <takaki@debian.org>  Wed, 03 Jan 2018 11:53:04 +0900
+
 cdparanoia (3.10.2+debian-11.1) unstable; urgency=medium
 
   [ Manuel A. Fernandez Montecelo ]
