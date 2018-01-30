@@ -1,13 +1,16 @@
-Author: Frank Heckenbach <f.heckenbach@fh-soft.de>
-Reviewed-by: Rogério Theodoro de Brito <rbrito@ime.usp.br>
-Bug-Debian: http://bugs.debian.org/589112
-Forwarded: no
+From: Optical Media Tools Team <pkg-opt-media-team@lists.alioth.debian.org>
+Date: Tue, 30 Jan 2018 13:51:00 +0900
 Subject: New option "--force-progress-bar"
-Last-Update: 2010-11-06
 
+---
+ main.c | 13 ++++++++++---
+ 1 file changed, 10 insertions(+), 3 deletions(-)
+
+diff --git a/main.c b/main.c
+index ed485d2..d7b4b09 100644
 --- a/main.c
 +++ b/main.c
-@@ -213,6 +213,8 @@
+@@ -213,6 +213,8 @@ VERSION"\n"
  "  -q --quiet                      : quiet operation\n"
  "  -e --stderr-progress            : force output of progress information to\n"
  "                                    stderr (for wrapper scripts)\n"
@@ -16,7 +19,7 @@ Last-Update: 2010-11-06
  "  -l --log-summary [<file>]       : save result summary to file, default\n"
  "                                    filename cdparanoia.log\n"
  "  -L --log-debug   [<file>]       : save detailed device autosense and\n"
-@@ -341,6 +343,7 @@
+@@ -341,6 +343,7 @@ VERSION"\n"
  long callbegin;
  long callend;
  long callscript=0;
@@ -24,7 +27,7 @@ Last-Update: 2010-11-06
  
  static char *callback_strings[16]={"wrote",
                                     "finished",
-@@ -407,13 +410,13 @@
+@@ -407,13 +410,13 @@ static void callback(long inpos, int function){
      }
    }
  
@@ -40,7 +43,7 @@ Last-Update: 2010-11-06
  	printit=1;
        }else{
  	printit=0;
-@@ -607,10 +610,11 @@
+@@ -607,10 +610,11 @@ static void callback(long inpos, int function){
      memset(dispcache,' ',graph);
  }
  
@@ -53,7 +56,7 @@ Last-Update: 2010-11-06
  	{"search-for-drive",no_argument,NULL,'s'},
  	{"force-cdrom-little-endian",no_argument,NULL,'c'},
  	{"force-cdrom-big-endian",no_argument,NULL,'C'},
-@@ -786,6 +790,9 @@
+@@ -786,6 +790,9 @@ int main(int argc,char *argv[]){
        callscript=1;
        fprintf(stderr,"Sending all callbacks to stderr for wrapper script\n");
        break;

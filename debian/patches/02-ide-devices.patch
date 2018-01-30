@@ -1,9 +1,16 @@
-Author: Steven Ihde <sihde@cs.stanford.edu>
-Description: Adds support for higher ide devices.
+From: Steven Ihde <sihde@cs.stanford.edu>
+Date: Tue, 30 Jan 2018 13:51:00 +0900
+Subject: Adds support for higher ide devices.
 
+---
+ interface/scan_devices.c | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/interface/scan_devices.c b/interface/scan_devices.c
+index fc58110..dc04da2 100644
 --- a/interface/scan_devices.c
 +++ b/interface/scan_devices.c
-@@ -179,6 +179,12 @@
+@@ -179,6 +179,12 @@ cdrom_drive *cdda_identify_cooked(const char *dev, int messagedest,
    case IDE1_MAJOR:
    case IDE2_MAJOR:
    case IDE3_MAJOR:

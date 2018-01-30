@@ -1,6 +1,13 @@
-Author: Petr Salinger <Petr.Salinger@seznam.cz>
-Description: Rerun autoconf for support for GNU/kFreeBSD.
+From: Petr Salinger <Petr.Salinger@seznam.cz>
+Date: Tue, 30 Jan 2018 13:51:00 +0900
+Subject: Rerun autoconf for support for GNU/kFreeBSD.
 
+---
+ configure | 7336 ++++++++++++++++++++++++++-----------------------------------
+ 1 file changed, 3148 insertions(+), 4188 deletions(-)
+
+diff --git a/configure b/configure
+index 16f92ef..daf2d76 100755
 --- a/configure
 +++ b/configure
 @@ -1,81 +1,413 @@
@@ -457,7 +464,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  # Avoid depending upon Character Ranges.
  as_cr_letters='abcdefghijklmnopqrstuvwxyz'
  as_cr_LETTERS='ABCDEFGHIJKLMNOPQRSTUVWXYZ'
-@@ -83,146 +415,107 @@
+@@ -83,146 +415,107 @@ as_cr_Letters=$as_cr_letters$as_cr_LETTERS
  as_cr_digits='0123456789'
  as_cr_alnum=$as_cr_Letters$as_cr_digits
  
@@ -677,7 +684,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  
  # Sed expression to map a string onto a valid CPP name.
  as_tr_cpp="eval sed 'y%*$as_cr_letters%P$as_cr_LETTERS%;s%[^_$as_cr_alnum]%_%g'"
-@@ -231,38 +524,24 @@
+@@ -231,38 +524,24 @@ as_tr_cpp="eval sed 'y%*$as_cr_letters%P$as_cr_LETTERS%;s%[^_$as_cr_alnum]%_%g'"
  as_tr_sh="eval sed 'y%*+%pp%;s%[^_$as_cr_alnum]%_%g'"
  
  
@@ -719,7 +726,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  
  # Identity of this package.
  PACKAGE_NAME=
-@@ -270,51 +549,133 @@
+@@ -270,51 +549,133 @@ PACKAGE_TARNAME=
  PACKAGE_VERSION=
  PACKAGE_STRING=
  PACKAGE_BUGREPORT=
@@ -867,7 +874,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  # The variables have the same names as the options, with
  # dashes changed to underlines.
  cache_file=/dev/null
-@@ -337,34 +698,48 @@
+@@ -337,34 +698,48 @@ x_libraries=NONE
  # and all the variables that are supposed to be based on exec_prefix
  # by default will actually change.
  # Use braces instead of parens because sh, perl, etc. also accept them.
@@ -923,7 +930,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  
    -bindir | --bindir | --bindi | --bind | --bin | --bi)
      ac_prev=bindir ;;
-@@ -386,33 +761,59 @@
+@@ -386,33 +761,59 @@ do
    --config-cache | -C)
      cache_file=config.cache ;;
  
@@ -1001,7 +1008,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  
    -exec-prefix | --exec_prefix | --exec-prefix | --exec-prefi \
    | --exec-pref | --exec-pre | --exec-pr | --exec-p | --exec- \
-@@ -439,6 +840,12 @@
+@@ -439,6 +840,12 @@ do
    -host=* | --host=* | --hos=* | --ho=*)
      host_alias=$ac_optarg ;;
  
@@ -1014,7 +1021,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
    -includedir | --includedir | --includedi | --included | --include \
    | --includ | --inclu | --incl | --inc)
      ac_prev=includedir ;;
-@@ -463,13 +870,16 @@
+@@ -463,13 +870,16 @@ do
    | --libexe=* | --libex=* | --libe=*)
      libexecdir=$ac_optarg ;;
  
@@ -1035,7 +1042,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
      localstatedir=$ac_optarg ;;
  
    -mandir | --mandir | --mandi | --mand | --man | --ma | --m)
-@@ -534,6 +944,16 @@
+@@ -534,6 +944,16 @@ do
    | --progr-tra=* | --program-tr=* | --program-t=*)
      program_transform_name=$ac_optarg ;;
  
@@ -1052,7 +1059,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
    -q | -quiet | --quiet | --quie | --qui | --qu | --q \
    | -silent | --silent | --silen | --sile | --sil)
      silent=yes ;;
-@@ -584,26 +1004,36 @@
+@@ -584,26 +1004,36 @@ do
      ac_init_version=: ;;
  
    -with-* | --with-*)
@@ -1104,7 +1111,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  
    --x)
      # Obsolete; use --with-x.
-@@ -623,26 +1053,25 @@
+@@ -623,26 +1053,25 @@ do
    | --x-librar=* | --x-libra=* | --x-libr=* | --x-lib=* | --x-li=* | --x-l=*)
      x_libraries=$ac_optarg ;;
  
@@ -1140,7 +1147,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
      : ${build_alias=$ac_option} ${host_alias=$ac_option} ${target_alias=$ac_option}
      ;;
  
-@@ -651,31 +1080,36 @@
+@@ -651,31 +1080,36 @@ done
  
  if test -n "$ac_prev"; then
    ac_option=--`echo $ac_prev | sed 's/_/-/g'`
@@ -1195,7 +1202,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  done
  
  # There might be people who depend on the old broken behavior: `$host'
-@@ -689,7 +1123,7 @@
+@@ -689,7 +1123,7 @@ target=$target_alias
  if test "x$host_alias" != x; then
    if test "x$build_alias" = x; then
      cross_compiling=maybe
@@ -1204,7 +1211,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
      If a cross compiler is detected then cross compile mode will be used." >&2
    elif test "x$build_alias" != "x$host_alias"; then
      cross_compiling=yes
-@@ -702,74 +1136,72 @@
+@@ -702,74 +1136,72 @@ test -n "$host_alias" && ac_tool_prefix=$host_alias-
  test "$silent" = yes && exec 6>/dev/null
  
  
@@ -1336,7 +1343,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  
  #
  # Report the --help message.
-@@ -798,14 +1230,11 @@
+@@ -798,14 +1230,11 @@ Configuration:
    -n, --no-create         do not create output files
        --srcdir=DIR        find the sources in DIR [configure dir or \`..']
  
@@ -1353,7 +1360,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  
  By default, \`make install' will install all the files in
  \`$ac_default_prefix/bin', \`$ac_default_prefix/lib' etc.  You can specify
-@@ -815,18 +1244,25 @@
+@@ -815,18 +1244,25 @@ for instance \`--prefix=\$HOME'.
  For better control, use the options below.
  
  Fine tuning of the installation directories:
@@ -1391,7 +1398,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  _ACEOF
  
    cat <<\_ACEOF
-@@ -846,167 +1282,610 @@
+@@ -846,167 +1282,610 @@ Some influential environment variables:
    CFLAGS      C compiler flags
    LDFLAGS     linker flags, e.g. -L<lib dir> if you have libraries in a
                nonstandard directory <lib dir>
@@ -1507,8 +1514,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 +    ac_top_srcdir=$ac_top_build_prefix$srcdir
 +    ac_abs_top_srcdir=$ac_pwd/$srcdir ;;
  esac
-+ac_abs_srcdir=$ac_abs_top_srcdir$ac_dir_suffix
- 
+-
 -    cd $ac_dir
 -    # Check for guested configure; otherwise get Cygnus style configure.
 -    if test -f $ac_srcdir/configure.gnu; then
@@ -1521,6 +1527,8 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 -	   test -f $ac_srcdir/configure.in; then
 -      echo
 -      $ac_configure --help
++ac_abs_srcdir=$ac_abs_top_srcdir$ac_dir_suffix
++
 +    cd "$ac_dir" || { ac_status=$?; continue; }
 +    # Check for guested configure.
 +    if test -f "$ac_srcdir/configure.gnu"; then
@@ -1561,14 +1569,13 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 -
 -It was created by $as_me, which was
 -generated by GNU Autoconf 2.59.  Invocation command line was
--
--  $ $0 $@
  
--_ACEOF
+-  $ $0 $@
 +## ------------------------ ##
 +## Autoconf initialization. ##
 +## ------------------------ ##
-+
+ 
+-_ACEOF
 +# ac_fn_c_try_compile LINENO
 +# --------------------------
 +# Try to compile conftest.$ac_ext, and return whether this succeeded.
@@ -1578,15 +1585,6 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 -## --------- ##
 -## Platform. ##
 -## --------- ##
--
--hostname = `(hostname || uname -n) 2>/dev/null | sed 1q`
--uname -m = `(uname -m) 2>/dev/null || echo unknown`
--uname -r = `(uname -r) 2>/dev/null || echo unknown`
--uname -s = `(uname -s) 2>/dev/null || echo unknown`
--uname -v = `(uname -v) 2>/dev/null || echo unknown`
--
--/usr/bin/uname -p = `(/usr/bin/uname -p) 2>/dev/null || echo unknown`
--/bin/uname -X     = `(/bin/uname -X) 2>/dev/null     || echo unknown`
 +  as_lineno=${as_lineno-"$1"} as_lineno_stack=as_lineno_stack=$as_lineno_stack
 +  rm -f conftest.$ac_objext
 +  if { { ac_try="$ac_compile"
@@ -1613,6 +1611,20 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 +  $as_echo "$as_me: failed program was:" >&5
 +sed 's/^/| /' conftest.$ac_ext >&5
  
+-hostname = `(hostname || uname -n) 2>/dev/null | sed 1q`
+-uname -m = `(uname -m) 2>/dev/null || echo unknown`
+-uname -r = `(uname -r) 2>/dev/null || echo unknown`
+-uname -s = `(uname -s) 2>/dev/null || echo unknown`
+-uname -v = `(uname -v) 2>/dev/null || echo unknown`
++	ac_retval=1
++fi
++  eval $as_lineno_stack; test "x$as_lineno_stack" = x && { as_lineno=; unset as_lineno;}
++  return $ac_retval
+ 
+-/usr/bin/uname -p = `(/usr/bin/uname -p) 2>/dev/null || echo unknown`
+-/bin/uname -X     = `(/bin/uname -X) 2>/dev/null     || echo unknown`
++} # ac_fn_c_try_compile
+ 
 -/bin/arch              = `(/bin/arch) 2>/dev/null              || echo unknown`
 -/usr/bin/arch -k       = `(/usr/bin/arch -k) 2>/dev/null       || echo unknown`
 -/usr/convex/getsysinfo = `(/usr/convex/getsysinfo) 2>/dev/null || echo unknown`
@@ -1620,21 +1632,6 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 -/bin/machine           = `(/bin/machine) 2>/dev/null           || echo unknown`
 -/usr/bin/oslevel       = `(/usr/bin/oslevel) 2>/dev/null       || echo unknown`
 -/bin/universe          = `(/bin/universe) 2>/dev/null          || echo unknown`
-+	ac_retval=1
-+fi
-+  eval $as_lineno_stack; test "x$as_lineno_stack" = x && { as_lineno=; unset as_lineno;}
-+  return $ac_retval
- 
--_ASUNAME
-+} # ac_fn_c_try_compile
- 
--as_save_IFS=$IFS; IFS=$PATH_SEPARATOR
--for as_dir in $PATH
--do
--  IFS=$as_save_IFS
--  test -z "$as_dir" && as_dir=.
--  echo "PATH: $as_dir"
--done
 +# ac_fn_c_try_cpp LINENO
 +# ----------------------
 +# Try to preprocess conftest.$ac_ext, and return whether this succeeded.
@@ -1664,14 +1661,23 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 +else
 +  $as_echo "$as_me: failed program was:" >&5
 +sed 's/^/| /' conftest.$ac_ext >&5
-+
+ 
+-_ASUNAME
 +    ac_retval=1
 +fi
 +  eval $as_lineno_stack; test "x$as_lineno_stack" = x && { as_lineno=; unset as_lineno;}
 +  return $ac_retval
-+
+ 
+-as_save_IFS=$IFS; IFS=$PATH_SEPARATOR
+-for as_dir in $PATH
+-do
+-  IFS=$as_save_IFS
+-  test -z "$as_dir" && as_dir=.
+-  echo "PATH: $as_dir"
+-done
 +} # ac_fn_c_try_cpp
-+
+ 
+-} >&5
 +# ac_fn_c_try_run LINENO
 +# ----------------------
 +# Try to link conftest.$ac_ext, and return whether this succeeded. Assumes
@@ -1706,16 +1712,18 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 +       $as_echo "$as_me: failed program was:" >&5
 +sed 's/^/| /' conftest.$ac_ext >&5
  
--} >&5
+-cat >&5 <<_ACEOF
 +       ac_retval=$ac_status
 +fi
 +  rm -rf conftest.dSYM conftest_ipa8_conftest.oo
 +  eval $as_lineno_stack; test "x$as_lineno_stack" = x && { as_lineno=; unset as_lineno;}
 +  return $ac_retval
  
--cat >&5 <<_ACEOF
 +} # ac_fn_c_try_run
  
+-## ----------- ##
+-## Core tests. ##
+-## ----------- ##
 +# ac_fn_c_compute_int LINENO EXPR VAR INCLUDES
 +# --------------------------------------------
 +# Tries to find the compile-time value of EXPR in a program that includes
@@ -1734,10 +1742,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 +{
 +static int test_array [1 - 2 * !(($2) >= 0)];
 +test_array [0] = 0
- 
--## ----------- ##
--## Core tests. ##
--## ----------- ##
++
 +  ;
 +  return 0;
 +}
@@ -2124,7 +2129,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  
  _ACEOF
  
-@@ -1019,7 +1898,6 @@
+@@ -1019,7 +1898,6 @@ _ACEOF
  ac_configure_args=
  ac_configure_args0=
  ac_configure_args1=
@@ -2132,7 +2137,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  ac_must_keep_next=false
  for ac_pass in 1 2
  do
-@@ -1030,13 +1908,13 @@
+@@ -1030,13 +1908,13 @@ do
      -q | -quiet | --quiet | --quie | --qui | --qu | --q \
      | -silent | --silent | --silen | --sile | --sil)
        continue ;;
@@ -2150,7 +2155,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
        if test $ac_must_keep_next = true; then
  	ac_must_keep_next=false # Got value, back to normal.
        else
-@@ -1052,21 +1930,19 @@
+@@ -1052,21 +1930,19 @@ do
  	  -* ) ac_must_keep_next=true ;;
  	esac
        fi
@@ -2177,7 +2182,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  trap 'exit_status=$?
    # Save into config.log some information that might help in debugging.
    {
-@@ -1079,20 +1955,35 @@
+@@ -1079,20 +1955,35 @@ trap 'exit_status=$?
  _ASBOX
      echo
      # The following way of writing the cache mishandles newlines in values,
@@ -2223,7 +2228,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
      echo
  
      cat <<\_ASBOX
-@@ -1103,22 +1994,28 @@
+@@ -1103,22 +1994,28 @@ _ASBOX
      echo
      for ac_var in $ac_subst_vars
      do
@@ -2259,7 +2264,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
        done | sort
        echo
      fi
-@@ -1130,26 +2027,26 @@
+@@ -1130,26 +2027,26 @@ _ASBOX
  ## ----------- ##
  _ASBOX
        echo
@@ -2296,7 +2301,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  
  # Predefined preprocessor variables.
  
-@@ -1157,40 +2054,46 @@
+@@ -1157,40 +2054,46 @@ cat >>confdefs.h <<_ACEOF
  #define PACKAGE_NAME "$PACKAGE_NAME"
  _ACEOF
  
@@ -2333,6 +2338,8 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 -  else
 -    CONFIG_SITE="$ac_default_prefix/share/config.site $ac_default_prefix/etc/config.site"
 -  fi
+-fi
+-for ac_site_file in $CONFIG_SITE; do
 +# Prefer an explicitly selected file to automatically selected ones.
 +ac_site_file1=NONE
 +ac_site_file2=NONE
@@ -2344,8 +2351,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 +else
 +  ac_site_file1=$ac_default_prefix/share/config.site
 +  ac_site_file2=$ac_default_prefix/etc/config.site
- fi
--for ac_site_file in $CONFIG_SITE; do
++fi
 +for ac_site_file in "$ac_site_file1" "$ac_site_file2"
 +do
 +  test "x$ac_site_file" = xNONE && continue
@@ -2357,7 +2363,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
      sed 's/^/| /' "$ac_site_file" >&5
      . "$ac_site_file"
    fi
-@@ -1200,69 +2103,79 @@
+@@ -1200,69 +2103,79 @@ if test -r "$cache_file"; then
    # Some versions of bash will fail to source /dev/null (special
    # files actually), so we avoid doing that.
    if test -f "$cache_file"; then
@@ -2454,44 +2460,112 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 -  { { echo "$as_me:$LINENO: error: run \`make distclean' and/or \`rm $cache_file' and start over" >&5
 -echo "$as_me: error: run \`make distclean' and/or \`rm $cache_file' and start over" >&2;}
 -   { (exit 1); exit 1; }; }
--fi
 +  { $as_echo "$as_me:${as_lineno-$LINENO}: error: in \`$ac_pwd':" >&5
 +$as_echo "$as_me: error: in \`$ac_pwd':" >&2;}
 +  { $as_echo "$as_me:${as_lineno-$LINENO}: error: changes in the environment can compromise the build" >&5
 +$as_echo "$as_me: error: changes in the environment can compromise the build" >&2;}
 +  as_fn_error "run \`make distclean' and/or \`rm $cache_file' and start over" "$LINENO" 5
-+fi
+ fi
 +## -------------------- ##
 +## Main body of script. ##
 +## -------------------- ##
  
  ac_ext=c
  ac_cpp='$CPP $CPPFLAGS'
-@@ -1272,103 +2185,101 @@
+@@ -1272,103 +2185,101 @@ ac_compiler_gnu=$ac_cv_c_compiler_gnu
  
  
  
--
--
--
--
--
--
--
--
--
--
--
--
--
--
--
--
--
- cp $srcdir/configure.guess $srcdir/config.guess
- cp $srcdir/configure.sub $srcdir/config.sub
++cp $srcdir/configure.guess $srcdir/config.guess
++cp $srcdir/configure.sub $srcdir/config.sub
  
- ac_aux_dir=
++ac_aux_dir=
++for ac_dir in "$srcdir" "$srcdir/.." "$srcdir/../.."; do
++  for ac_t in install-sh install.sh shtool; do
++    if test -f "$ac_dir/$ac_t"; then
++      ac_aux_dir=$ac_dir
++      ac_install_sh="$ac_aux_dir/$ac_t -c"
++      break 2
++    fi
++  done
++done
++if test -z "$ac_aux_dir"; then
++  as_fn_error "cannot find install-sh, install.sh, or shtool in \"$srcdir\" \"$srcdir/..\" \"$srcdir/../..\"" "$LINENO" 5
++fi
+ 
++# These three variables are undocumented and unsupported,
++# and are intended to be withdrawn in a future Autoconf release.
++# They can cause serious problems if a builder's source tree is in a directory
++# whose full name contains unusual characters.
++ac_config_guess="$SHELL $ac_aux_dir/config.guess"  # Please don't use this var.
++ac_config_sub="$SHELL $ac_aux_dir/config.sub"  # Please don't use this var.
++ac_configure="$SHELL $ac_aux_dir/configure"  # Please don't use this var.
+ 
+ 
++# Make sure we can run config.sub.
++$SHELL "$ac_aux_dir/config.sub" sun4 >/dev/null 2>&1 ||
++  as_fn_error "cannot run $SHELL $ac_aux_dir/config.sub" "$LINENO" 5
++
++{ $as_echo "$as_me:${as_lineno-$LINENO}: checking build system type" >&5
++$as_echo_n "checking build system type... " >&6; }
++if test "${ac_cv_build+set}" = set; then :
++  $as_echo_n "(cached) " >&6
++else
++  ac_build_alias=$build_alias
++test "x$ac_build_alias" = x &&
++  ac_build_alias=`$SHELL "$ac_aux_dir/config.guess"`
++test "x$ac_build_alias" = x &&
++  as_fn_error "cannot guess build type; you must specify one" "$LINENO" 5
++ac_cv_build=`$SHELL "$ac_aux_dir/config.sub" $ac_build_alias` ||
++  as_fn_error "$SHELL $ac_aux_dir/config.sub $ac_build_alias failed" "$LINENO" 5
++
++fi
++{ $as_echo "$as_me:${as_lineno-$LINENO}: result: $ac_cv_build" >&5
++$as_echo "$ac_cv_build" >&6; }
++case $ac_cv_build in
++*-*-*) ;;
++*) as_fn_error "invalid value of canonical build" "$LINENO" 5;;
++esac
++build=$ac_cv_build
++ac_save_IFS=$IFS; IFS='-'
++set x $ac_cv_build
++shift
++build_cpu=$1
++build_vendor=$2
++shift; shift
++# Remember, the first character of IFS is used to create $*,
++# except with old shells:
++build_os=$*
++IFS=$ac_save_IFS
++case $build_os in *\ *) build_os=`echo "$build_os" | sed 's/ /-/g'`;; esac
+ 
+ 
++{ $as_echo "$as_me:${as_lineno-$LINENO}: checking host system type" >&5
++$as_echo_n "checking host system type... " >&6; }
++if test "${ac_cv_host+set}" = set; then :
++  $as_echo_n "(cached) " >&6
++else
++  if test "x$host_alias" = x; then
++  ac_cv_host=$ac_cv_build
++else
++  ac_cv_host=`$SHELL "$ac_aux_dir/config.sub" $host_alias` ||
++    as_fn_error "$SHELL $ac_aux_dir/config.sub $host_alias failed" "$LINENO" 5
++fi
+ 
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-cp $srcdir/configure.guess $srcdir/config.guess
+-cp $srcdir/configure.sub $srcdir/config.sub
+-
+-ac_aux_dir=
 -for ac_dir in $srcdir $srcdir/.. $srcdir/../..; do
 -  if test -f $ac_dir/install-sh; then
 -    ac_aux_dir=$ac_dir
@@ -2506,16 +2580,8 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 -    ac_install_sh="$ac_aux_dir/shtool install -c"
 -    break
 -  fi
-+for ac_dir in "$srcdir" "$srcdir/.." "$srcdir/../.."; do
-+  for ac_t in install-sh install.sh shtool; do
-+    if test -f "$ac_dir/$ac_t"; then
-+      ac_aux_dir=$ac_dir
-+      ac_install_sh="$ac_aux_dir/$ac_t -c"
-+      break 2
-+    fi
-+  done
- done
- if test -z "$ac_aux_dir"; then
+-done
+-if test -z "$ac_aux_dir"; then
 -  { { echo "$as_me:$LINENO: error: cannot find install-sh or install.sh in $srcdir $srcdir/.. $srcdir/../.." >&5
 -echo "$as_me: error: cannot find install-sh or install.sh in $srcdir $srcdir/.. $srcdir/../.." >&2;}
 -   { (exit 1); exit 1; }; }
@@ -2523,19 +2589,8 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 -ac_config_guess="$SHELL $ac_aux_dir/config.guess"
 -ac_config_sub="$SHELL $ac_aux_dir/config.sub"
 -ac_configure="$SHELL $ac_aux_dir/configure" # This should be Cygnus configure.
-+  as_fn_error "cannot find install-sh, install.sh, or shtool in \"$srcdir\" \"$srcdir/..\" \"$srcdir/../..\"" "$LINENO" 5
-+fi
-+
-+# These three variables are undocumented and unsupported,
-+# and are intended to be withdrawn in a future Autoconf release.
-+# They can cause serious problems if a builder's source tree is in a directory
-+# whose full name contains unusual characters.
-+ac_config_guess="$SHELL $ac_aux_dir/config.guess"  # Please don't use this var.
-+ac_config_sub="$SHELL $ac_aux_dir/config.sub"  # Please don't use this var.
-+ac_configure="$SHELL $ac_aux_dir/configure"  # Please don't use this var.
-+
- 
- # Make sure we can run config.sub.
+-
+-# Make sure we can run config.sub.
 -$ac_config_sub sun4 >/dev/null 2>&1 ||
 -  { { echo "$as_me:$LINENO: error: cannot run $ac_config_sub" >&5
 -echo "$as_me: error: cannot run $ac_config_sub" >&2;}
@@ -2557,33 +2612,11 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 -  { { echo "$as_me:$LINENO: error: $ac_config_sub $ac_cv_build_alias failed" >&5
 -echo "$as_me: error: $ac_config_sub $ac_cv_build_alias failed" >&2;}
 -   { (exit 1); exit 1; }; }
-+$SHELL "$ac_aux_dir/config.sub" sun4 >/dev/null 2>&1 ||
-+  as_fn_error "cannot run $SHELL $ac_aux_dir/config.sub" "$LINENO" 5
- 
+-
 -fi
 -echo "$as_me:$LINENO: result: $ac_cv_build" >&5
 -echo "${ECHO_T}$ac_cv_build" >&6
-+{ $as_echo "$as_me:${as_lineno-$LINENO}: checking build system type" >&5
-+$as_echo_n "checking build system type... " >&6; }
-+if test "${ac_cv_build+set}" = set; then :
-+  $as_echo_n "(cached) " >&6
-+else
-+  ac_build_alias=$build_alias
-+test "x$ac_build_alias" = x &&
-+  ac_build_alias=`$SHELL "$ac_aux_dir/config.guess"`
-+test "x$ac_build_alias" = x &&
-+  as_fn_error "cannot guess build type; you must specify one" "$LINENO" 5
-+ac_cv_build=`$SHELL "$ac_aux_dir/config.sub" $ac_build_alias` ||
-+  as_fn_error "$SHELL $ac_aux_dir/config.sub $ac_build_alias failed" "$LINENO" 5
-+
-+fi
-+{ $as_echo "$as_me:${as_lineno-$LINENO}: result: $ac_cv_build" >&5
-+$as_echo "$ac_cv_build" >&6; }
-+case $ac_cv_build in
-+*-*-*) ;;
-+*) as_fn_error "invalid value of canonical build" "$LINENO" 5;;
-+esac
- build=$ac_cv_build
+-build=$ac_cv_build
 -build_cpu=`echo $ac_cv_build | sed 's/^\([^-]*\)-\([^-]*\)-\(.*\)$/\1/'`
 -build_vendor=`echo $ac_cv_build | sed 's/^\([^-]*\)-\([^-]*\)-\(.*\)$/\2/'`
 -build_os=`echo $ac_cv_build | sed 's/^\([^-]*\)-\([^-]*\)-\(.*\)$/\3/'`
@@ -2601,44 +2634,22 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 -  { { echo "$as_me:$LINENO: error: $ac_config_sub $ac_cv_host_alias failed" >&5
 -echo "$as_me: error: $ac_config_sub $ac_cv_host_alias failed" >&2;}
 -   { (exit 1); exit 1; }; }
-+ac_save_IFS=$IFS; IFS='-'
-+set x $ac_cv_build
-+shift
-+build_cpu=$1
-+build_vendor=$2
-+shift; shift
-+# Remember, the first character of IFS is used to create $*,
-+# except with old shells:
-+build_os=$*
-+IFS=$ac_save_IFS
-+case $build_os in *\ *) build_os=`echo "$build_os" | sed 's/ /-/g'`;; esac
-+
-+
-+{ $as_echo "$as_me:${as_lineno-$LINENO}: checking host system type" >&5
-+$as_echo_n "checking host system type... " >&6; }
-+if test "${ac_cv_host+set}" = set; then :
-+  $as_echo_n "(cached) " >&6
-+else
-+  if test "x$host_alias" = x; then
-+  ac_cv_host=$ac_cv_build
-+else
-+  ac_cv_host=`$SHELL "$ac_aux_dir/config.sub" $host_alias` ||
-+    as_fn_error "$SHELL $ac_aux_dir/config.sub $host_alias failed" "$LINENO" 5
-+fi
- 
- fi
+-
+-fi
 -echo "$as_me:$LINENO: result: $ac_cv_host" >&5
 -echo "${ECHO_T}$ac_cv_host" >&6
+-host=$ac_cv_host
+-host_cpu=`echo $ac_cv_host | sed 's/^\([^-]*\)-\([^-]*\)-\(.*\)$/\1/'`
+-host_vendor=`echo $ac_cv_host | sed 's/^\([^-]*\)-\([^-]*\)-\(.*\)$/\2/'`
+-host_os=`echo $ac_cv_host | sed 's/^\([^-]*\)-\([^-]*\)-\(.*\)$/\3/'`
++fi
 +{ $as_echo "$as_me:${as_lineno-$LINENO}: result: $ac_cv_host" >&5
 +$as_echo "$ac_cv_host" >&6; }
 +case $ac_cv_host in
 +*-*-*) ;;
 +*) as_fn_error "invalid value of canonical host" "$LINENO" 5;;
 +esac
- host=$ac_cv_host
--host_cpu=`echo $ac_cv_host | sed 's/^\([^-]*\)-\([^-]*\)-\(.*\)$/\1/'`
--host_vendor=`echo $ac_cv_host | sed 's/^\([^-]*\)-\([^-]*\)-\(.*\)$/\2/'`
--host_os=`echo $ac_cv_host | sed 's/^\([^-]*\)-\([^-]*\)-\(.*\)$/\3/'`
++host=$ac_cv_host
 +ac_save_IFS=$IFS; IFS='-'
 +set x $ac_cv_host
 +shift
@@ -2653,7 +2664,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  
  
  
-@@ -1381,10 +2292,10 @@
+@@ -1381,10 +2292,10 @@ ac_compiler_gnu=$ac_cv_c_compiler_gnu
  if test -n "$ac_tool_prefix"; then
    # Extract the first word of "${ac_tool_prefix}gcc", so it can be a program name with args.
  set dummy ${ac_tool_prefix}gcc; ac_word=$2
@@ -2668,7 +2679,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  else
    if test -n "$CC"; then
    ac_cv_prog_CC="$CC" # Let the user override the test.
-@@ -1394,35 +2305,37 @@
+@@ -1394,35 +2305,37 @@ for as_dir in $PATH
  do
    IFS=$as_save_IFS
    test -z "$as_dir" && as_dir=.
@@ -2718,7 +2729,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  else
    if test -n "$ac_ct_CC"; then
    ac_cv_prog_ac_ct_CC="$ac_ct_CC" # Let the user override the test.
-@@ -1432,39 +2345,50 @@
+@@ -1432,39 +2345,50 @@ for as_dir in $PATH
  do
    IFS=$as_save_IFS
    test -z "$as_dir" && as_dir=.
@@ -2784,7 +2795,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  else
    if test -n "$CC"; then
    ac_cv_prog_CC="$CC" # Let the user override the test.
-@@ -1474,77 +2398,37 @@
+@@ -1474,77 +2398,37 @@ for as_dir in $PATH
  do
    IFS=$as_save_IFS
    test -z "$as_dir" && as_dir=.
@@ -2876,7 +2887,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  else
    if test -n "$CC"; then
    ac_cv_prog_CC="$CC" # Let the user override the test.
-@@ -1555,18 +2439,19 @@
+@@ -1555,18 +2439,19 @@ for as_dir in $PATH
  do
    IFS=$as_save_IFS
    test -z "$as_dir" && as_dir=.
@@ -2900,7 +2911,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  
  if test $ac_prog_rejected = yes; then
    # We found a bogon in the path, so make sure we never use it.
-@@ -1584,24 +2469,25 @@
+@@ -1584,24 +2469,25 @@ fi
  fi
  CC=$ac_cv_prog_CC
  if test -n "$CC"; then
@@ -2935,7 +2946,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  else
    if test -n "$CC"; then
    ac_cv_prog_CC="$CC" # Let the user override the test.
-@@ -1611,39 +2497,41 @@
+@@ -1611,39 +2497,41 @@ for as_dir in $PATH
  do
    IFS=$as_save_IFS
    test -z "$as_dir" && as_dir=.
@@ -2990,7 +3001,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  else
    if test -n "$ac_ct_CC"; then
    ac_cv_prog_ac_ct_CC="$ac_ct_CC" # Let the user override the test.
-@@ -1653,183 +2541,227 @@
+@@ -1653,183 +2541,227 @@ for as_dir in $PATH
  do
    IFS=$as_save_IFS
    test -z "$as_dir" && as_dir=.
@@ -3320,7 +3331,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
    # If both `conftest.exe' and `conftest' are `present' (well, observable)
  # catch `conftest.exe'.  For instance with Cygwin, `ls conftest' will
  # work properly (i.e., refer to `conftest.exe'), while it won't with
-@@ -1837,38 +2769,31 @@
+@@ -1837,38 +2769,31 @@ if { (eval echo "$as_me:$LINENO: \"$ac_link\"") >&5
  for ac_file in conftest.exe conftest conftest.*; do
    test -f "$ac_file" || continue
    case $ac_file in
@@ -3371,7 +3382,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  /* end confdefs.h.  */
  
  int
-@@ -1880,45 +2805,46 @@
+@@ -1880,45 +2805,46 @@ main ()
  }
  _ACEOF
  rm -f conftest.o conftest.obj
@@ -3443,7 +3454,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  /* end confdefs.h.  */
  
  int
-@@ -1932,55 +2858,34 @@
+@@ -1932,55 +2858,34 @@ main ()
    return 0;
  }
  _ACEOF
@@ -3519,7 +3530,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  /* end confdefs.h.  */
  
  int
-@@ -1991,39 +2896,49 @@
+@@ -1991,39 +2896,49 @@ main ()
    return 0;
  }
  _ACEOF
@@ -3597,7 +3608,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  if test "$ac_test_CFLAGS" = set; then
    CFLAGS=$ac_save_CFLAGS
  elif test $ac_cv_prog_cc_g = yes; then
-@@ -2039,18 +2954,14 @@
+@@ -2039,18 +2954,14 @@ else
      CFLAGS=
    fi
  fi
@@ -3622,7 +3633,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  /* end confdefs.h.  */
  #include <stdarg.h>
  #include <stdio.h>
-@@ -2078,12 +2989,17 @@
+@@ -2078,12 +2989,17 @@ static char *f (char * (*g) (char **, int), char **p, ...)
  /* OSF 4.0 Compaq cc is some sort of almost-ANSI by default.  It has
     function prototypes and stuff, but not '\xHH' hex character constants.
     These don't provoke an error unfortunately, instead are silently treated
@@ -3642,7 +3653,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  int test (int i, double x);
  struct s1 {int (*f) (int a);};
  struct s2 {int (*f) (double a);};
-@@ -2098,205 +3014,37 @@
+@@ -2098,205 +3014,37 @@ return f (e, argv, 0) != argv[0]  ||  f (e, argv, 1) != argv[1];
    return 0;
  }
  _ACEOF
@@ -3867,7 +3878,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  ac_ext=c
  ac_cpp='$CPP $CPPFLAGS'
  ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
-@@ -2307,10 +3055,10 @@
+@@ -2307,10 +3055,10 @@ fi
  if test -n "$ac_tool_prefix"; then
    # Extract the first word of "${ac_tool_prefix}ranlib", so it can be a program name with args.
  set dummy ${ac_tool_prefix}ranlib; ac_word=$2
@@ -3882,7 +3893,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  else
    if test -n "$RANLIB"; then
    ac_cv_prog_RANLIB="$RANLIB" # Let the user override the test.
-@@ -2320,35 +3068,37 @@
+@@ -2320,35 +3068,37 @@ for as_dir in $PATH
  do
    IFS=$as_save_IFS
    test -z "$as_dir" && as_dir=.
@@ -3932,7 +3943,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  else
    if test -n "$ac_ct_RANLIB"; then
    ac_cv_prog_ac_ct_RANLIB="$ac_ct_RANLIB" # Let the user override the test.
-@@ -2358,38 +3108,48 @@
+@@ -2358,38 +3108,48 @@ for as_dir in $PATH
  do
    IFS=$as_save_IFS
    test -z "$as_dir" && as_dir=.
@@ -3995,7 +4006,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  else
    if test -n "$AR"; then
    ac_cv_prog_AR="$AR" # Let the user override the test.
-@@ -2399,32 +3159,34 @@
+@@ -2399,32 +3159,34 @@ for as_dir in $PATH
  do
    IFS=$as_save_IFS
    test -z "$as_dir" && as_dir=.
@@ -4042,7 +4053,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  else
    if test -n "$INSTALL"; then
    ac_cv_prog_INSTALL="$INSTALL" # Let the user override the test.
-@@ -2434,27 +3196,29 @@
+@@ -2434,27 +3196,29 @@ for as_dir in $PATH
  do
    IFS=$as_save_IFS
    test -z "$as_dir" && as_dir=.
@@ -4080,7 +4091,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  if test -z "$GCC"; then
  	DEBUG="-g"
  	OPT="-O"
-@@ -2475,15 +3239,15 @@
+@@ -2475,15 +3239,15 @@ ac_cpp='$CPP $CPPFLAGS'
  ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
  ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
  ac_compiler_gnu=$ac_cv_c_compiler_gnu
@@ -4100,7 +4111,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  else
        # Double quotes because CPP needs to be expanded
      for CPP in "$CC -E" "$CC -E -traditional-cpp" "/lib/cpp"
-@@ -2497,11 +3261,7 @@
+@@ -2497,11 +3261,7 @@ do
    # <limits.h> exists even on freestanding compilers.
    # On the NeXT, cc -E runs the code through the compiler's parser,
    # not just through cpp. "Syntax error" is here to catch this case.
@@ -4113,7 +4124,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  /* end confdefs.h.  */
  #ifdef __STDC__
  # include <limits.h>
-@@ -2510,68 +3270,24 @@
+@@ -2510,68 +3270,24 @@ cat >>conftest.$ac_ext <<_ACEOF
  #endif
  		     Syntax error
  _ACEOF
@@ -4187,7 +4198,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
    # Passes both tests.
  ac_preproc_ok=:
  break
-@@ -2581,7 +3297,7 @@
+@@ -2581,7 +3297,7 @@ rm -f conftest.err conftest.$ac_ext
  done
  # Because of `break', _AC_PREPROC_IFELSE's cleaning code was skipped.
  rm -f conftest.err conftest.$ac_ext
@@ -4196,7 +4207,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
    break
  fi
  
-@@ -2593,8 +3309,8 @@
+@@ -2593,8 +3309,8 @@ fi
  else
    ac_cv_prog_CPP=$CPP
  fi
@@ -4207,7 +4218,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  ac_preproc_ok=false
  for ac_c_preproc_warn_flag in '' yes
  do
-@@ -2604,11 +3320,7 @@
+@@ -2604,11 +3320,7 @@ do
    # <limits.h> exists even on freestanding compilers.
    # On the NeXT, cc -E runs the code through the compiler's parser,
    # not just through cpp. "Syntax error" is here to catch this case.
@@ -4220,7 +4231,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  /* end confdefs.h.  */
  #ifdef __STDC__
  # include <limits.h>
-@@ -2617,68 +3329,24 @@
+@@ -2617,68 +3329,24 @@ cat >>conftest.$ac_ext <<_ACEOF
  #endif
  		     Syntax error
  _ACEOF
@@ -4294,7 +4305,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
    # Passes both tests.
  ac_preproc_ok=:
  break
-@@ -2688,14 +3356,13 @@
+@@ -2688,14 +3356,13 @@ rm -f conftest.err conftest.$ac_ext
  done
  # Because of `break', _AC_PREPROC_IFELSE's cleaning code was skipped.
  rm -f conftest.err conftest.$ac_ext
@@ -4315,7 +4326,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  fi
  
  ac_ext=c
-@@ -2705,32 +3372,143 @@
+@@ -2705,31 +3372,142 @@ ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $
  ac_compiler_gnu=$ac_cv_c_compiler_gnu
  
  
@@ -4323,15 +4334,14 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 -echo $ECHO_N "checking for egrep... $ECHO_C" >&6
 -if test "${ac_cv_prog_egrep+set}" = set; then
 -  echo $ECHO_N "(cached) $ECHO_C" >&6
--else
--  if echo a | (grep -E '(a|b)') >/dev/null 2>&1
--    then ac_cv_prog_egrep='grep -E'
--    else ac_cv_prog_egrep='egrep'
 +{ $as_echo "$as_me:${as_lineno-$LINENO}: checking for grep that handles long lines and -e" >&5
 +$as_echo_n "checking for grep that handles long lines and -e... " >&6; }
 +if test "${ac_cv_path_GREP+set}" = set; then :
 +  $as_echo_n "(cached) " >&6
-+else
+ else
+-  if echo a | (grep -E '(a|b)') >/dev/null 2>&1
+-    then ac_cv_prog_egrep='grep -E'
+-    else ac_cv_prog_egrep='egrep'
 +  if test -z "$GREP"; then
 +  ac_path_GREP_found=false
 +  # Loop through the user's path and test for each of PROGNAME-LIST
@@ -4407,7 +4417,6 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 -_ACEOF
 -cat confdefs.h >>conftest.$ac_ext
 -cat >>conftest.$ac_ext <<_ACEOF
--/* end confdefs.h.  */
 +  if echo a | $GREP -E '(a|b)' >/dev/null 2>&1
 +   then ac_cv_path_EGREP="$GREP -E"
 +   else
@@ -4476,11 +4485,10 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 +  $as_echo_n "(cached) " >&6
 +else
 +  cat confdefs.h - <<_ACEOF >conftest.$ac_ext
-+/* end confdefs.h.  */
+ /* end confdefs.h.  */
  #include <stdlib.h>
  #include <stdarg.h>
- #include <string.h>
-@@ -2744,51 +3522,23 @@
+@@ -2744,51 +3522,23 @@ main ()
    return 0;
  }
  _ACEOF
@@ -4538,7 +4546,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  else
    ac_cv_header_stdc=no
  fi
-@@ -2798,18 +3548,14 @@
+@@ -2798,18 +3548,14 @@ fi
  
  if test $ac_cv_header_stdc = yes; then
    # ISC 2.0.2 stdlib.h does not declare free, contrary to ANSI.
@@ -4560,7 +4568,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  else
    ac_cv_header_stdc=no
  fi
-@@ -2819,16 +3565,13 @@
+@@ -2819,16 +3565,13 @@ fi
  
  if test $ac_cv_header_stdc = yes; then
    # /bin/cc in Irix-4.0.5 gets non-ANSI ctype macros unless using -ansi.
@@ -4580,7 +4588,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  #if ((' ' & 0x0FF) == 0x020)
  # define ISLOWER(c) ('a' <= (c) && (c) <= 'z')
  # define TOUPPER(c) (ISLOWER(c) ? 'A' + ((c) - 'a') : (c))
-@@ -2848,110 +3591,41 @@
+@@ -2848,110 +3591,41 @@ main ()
    for (i = 0; i < 256; i++)
      if (XOR (islower (i), ISLOWER (i))
  	|| toupper (i) != TOUPPER (i))
@@ -4709,7 +4717,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  _ACEOF
  
  fi
-@@ -2959,1657 +3633,137 @@
+@@ -2959,1657 +3633,137 @@ fi
  done
  
  
@@ -4980,7 +4988,15 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 -			 break
 -		       fi
 -		       ac_mid=`expr 2 '*' $ac_mid`
--fi
++     { { $as_echo "$as_me:${as_lineno-$LINENO}: error: in \`$ac_pwd':" >&5
++$as_echo "$as_me: error: in \`$ac_pwd':" >&2;}
++{ as_fn_set_status 77
++as_fn_error "cannot compute sizeof (short)
++See \`config.log' for more details." "$LINENO" 5; }; }
++   else
++     ac_cv_sizeof_short=0
++   fi
+ fi
 -rm -f conftest.err conftest.$ac_objext conftest.$ac_ext
 -  done
 -else
@@ -5038,9 +5054,9 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 -else
 -  echo "$as_me: failed program was:" >&5
 -sed 's/^/| /' conftest.$ac_ext >&5
--
+ 
 -ac_lo=`expr '(' $ac_mid ')' + 1`
--fi
+ fi
 -rm -f conftest.err conftest.$ac_objext conftest.$ac_ext
 -done
 -case $ac_lo in
@@ -5073,7 +5089,9 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 -int
 -main ()
 -{
--
++{ $as_echo "$as_me:${as_lineno-$LINENO}: result: $ac_cv_sizeof_short" >&5
++$as_echo "$ac_cv_sizeof_short" >&6; }
+ 
 -  FILE *f = fopen ("conftest.val", "w");
 -  if (! f)
 -    exit (1);
@@ -5092,7 +5110,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 -      fprintf (f, "%lu\n", i);
 -    }
 -  exit (ferror (f) || fclose (f) != 0);
--
+ 
 -  ;
 -  return 0;
 -}
@@ -5113,7 +5131,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 -  echo "$as_me: program exited with status $ac_status" >&5
 -echo "$as_me: failed program was:" >&5
 -sed 's/^/| /' conftest.$ac_ext >&5
--
+ 
 -( exit $ac_status )
 -{ { echo "$as_me:$LINENO: error: cannot compute sizeof (short), 77
 -See \`config.log' for more details." >&5
@@ -5131,11 +5149,11 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 -fi
 -echo "$as_me:$LINENO: result: $ac_cv_sizeof_short" >&5
 -echo "${ECHO_T}$ac_cv_sizeof_short" >&6
--cat >>confdefs.h <<_ACEOF
--#define SIZEOF_SHORT $ac_cv_sizeof_short
--_ACEOF
--
--
+ cat >>confdefs.h <<_ACEOF
+ #define SIZEOF_SHORT $ac_cv_sizeof_short
+ _ACEOF
+ 
+ 
 -echo "$as_me:$LINENO: checking for int" >&5
 -echo $ECHO_N "checking for int... $ECHO_C" >&6
 -if test "${ac_cv_type_int+set}" = set; then
@@ -5187,15 +5205,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 -sed 's/^/| /' conftest.$ac_ext >&5
 -
 -ac_cv_type_int=no
-+     { { $as_echo "$as_me:${as_lineno-$LINENO}: error: in \`$ac_pwd':" >&5
-+$as_echo "$as_me: error: in \`$ac_pwd':" >&2;}
-+{ as_fn_set_status 77
-+as_fn_error "cannot compute sizeof (short)
-+See \`config.log' for more details." "$LINENO" 5; }; }
-+   else
-+     ac_cv_sizeof_short=0
-+   fi
- fi
+-fi
 -rm -f conftest.err conftest.$ac_objext conftest.$ac_ext
 -fi
 -echo "$as_me:$LINENO: result: $ac_cv_type_int" >&5
@@ -6223,26 +6233,16 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 -else
 -  echo "$as_me: failed program was:" >&5
 -sed 's/^/| /' conftest.$ac_ext >&5
- 
+-
 -ac_hi=`expr '(' $ac_mid ')' - 1`
 -		       if test $ac_mid -le $ac_hi; then
 -			 ac_lo= ac_hi=
 -			 break
 -		       fi
 -		       ac_mid=`expr 2 '*' $ac_mid`
- fi
+-fi
 -rm -f conftest.err conftest.$ac_objext conftest.$ac_ext
 -  done
-+{ $as_echo "$as_me:${as_lineno-$LINENO}: result: $ac_cv_sizeof_short" >&5
-+$as_echo "$ac_cv_sizeof_short" >&6; }
-+
-+
-+
-+cat >>confdefs.h <<_ACEOF
-+#define SIZEOF_SHORT $ac_cv_sizeof_short
-+_ACEOF
-+
-+
 +# The cast to long int works around a bug in the HP C Compiler
 +# version HP92453-01 B.11.11.23709.GP, which incorrectly rejects
 +# declarations like `int a3[[(sizeof (unsigned char)) >= 0]];'.
@@ -6474,7 +6474,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  cat >>confdefs.h <<_ACEOF
  #define SIZEOF_LONG_LONG $ac_cv_sizeof_long_long
  _ACEOF
-@@ -4627,478 +3781,98 @@
+@@ -4627,478 +3781,98 @@ case 4 in
  	$ac_cv_sizeof_long) SIZE32="long";;
  esac
  
@@ -7000,7 +7000,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  /* end confdefs.h.  */
  
  int
-@@ -5108,10 +3882,10 @@
+@@ -5108,10 +3882,10 @@ main ()
  #ifndef __cplusplus
    /* Ultrix mips cc rejects this.  */
    typedef int charset[2];
@@ -7014,7 +7014,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
    /* NEC SVR4.0.2 mips cc rejects this.  */
    struct point {int x, y;};
    static struct point const zero = {0,0};
-@@ -5120,16 +3894,17 @@
+@@ -5120,16 +3894,17 @@ main ()
       an arm of an if-expression whose if-part is not a constant
       expression */
    const char *g = "string";
@@ -7036,7 +7036,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
    }
    { /* Someone thinks the Sun supposedly-ANSI compiler will reject this.  */
      int x[] = {25, 17};
-@@ -5148,51 +3923,27 @@
+@@ -5148,51 +3923,27 @@ main ()
    }
    { /* ULTRIX-32 V3.1 (Rev 9) vcc rejects this */
      const int foo = 10;
@@ -7096,7 +7096,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  
  fi
  
-@@ -5204,7 +3955,9 @@
+@@ -5204,7 +3955,9 @@ fi
  
  
  
@@ -7107,7 +7107,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  cat >confcache <<\_ACEOF
  # This file is a shell script that caches the results of configure
  # tests run on this system so they can be shared between configure
-@@ -5223,39 +3976,59 @@
+@@ -5223,39 +3976,59 @@ _ACEOF
  
  # The following way of writing the cache mishandles newlines in values,
  # but we know of no workaround that is simple, portable, and efficient.
@@ -7185,7 +7185,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
    fi
  fi
  rm -f confcache
-@@ -5264,63 +4037,54 @@
+@@ -5264,63 +4037,54 @@ test "x$prefix" = xNONE && prefix=$ac_default_prefix
  # Let make expand exec_prefix.
  test "x$exec_prefix" = xNONE && exec_prefix='${prefix}'
  
@@ -7282,7 +7282,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  done
  LIBOBJS=$ac_libobjs
  
-@@ -5329,11 +4093,13 @@
+@@ -5329,11 +4093,13 @@ LTLIBOBJS=$ac_ltlibobjs
  
  
  : ${CONFIG_STATUS=./config.status}
@@ -7299,17 +7299,20 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  #! $SHELL
  # Generated by $as_me.
  # Run this file to recreate the current configuration.
-@@ -5343,81 +4109,252 @@
+@@ -5343,81 +4109,252 @@ cat >$CONFIG_STATUS <<_ACEOF
  debug=false
  ac_cs_recheck=false
  ac_cs_silent=false
 -SHELL=\${CONFIG_SHELL-$SHELL}
 -_ACEOF
- 
+-
 -cat >>$CONFIG_STATUS <<\_ACEOF
 -## --------------------- ##
 -## M4sh Initialization.  ##
 -## --------------------- ##
+ 
+-# Be Bourne compatible
+-if test -n "${ZSH_VERSION+set}" && (emulate sh) >/dev/null 2>&1; then
 +SHELL=\${CONFIG_SHELL-$SHELL}
 +export SHELL
 +_ASEOF
@@ -7317,9 +7320,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 +## -------------------- ##
 +## M4sh Initialization. ##
 +## -------------------- ##
- 
--# Be Bourne compatible
--if test -n "${ZSH_VERSION+set}" && (emulate sh) >/dev/null 2>&1; then
++
 +# Be more Bourne compatible
 +DUALCASE=1; export DUALCASE # for MKS sh
 +if test -n "${ZSH_VERSION+set}" && (emulate sh) >/dev/null 2>&1; then :
@@ -7378,14 +7379,8 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 +  fi
 +  export as_echo_body
 +  as_echo='sh -c $as_echo_body as_echo'
- fi
--DUALCASE=1; export DUALCASE # for MKS sh
- 
--# Support unset when possible.
--if ( (MAIL=60; unset MAIL) || exit) >/dev/null 2>&1; then
--  as_unset=unset
--else
--  as_unset=false
++fi
++
 +# The user is always right.
 +if test "${PATH_SEPARATOR+set}" != set; then
 +  PATH_SEPARATOR=:
@@ -7394,10 +7389,15 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 +      PATH_SEPARATOR=';'
 +  }
  fi
+-DUALCASE=1; export DUALCASE # for MKS sh
  
+-# Support unset when possible.
+-if ( (MAIL=60; unset MAIL) || exit) >/dev/null 2>&1; then
+-  as_unset=unset
+-else
+-  as_unset=false
+-fi
  
--# Work around bugs in pre-3.0 UWIN ksh.
--$as_unset ENV MAIL MAILPATH
 +# IFS
 +# We need space, tab and new line, in precisely that order.  Quoting is
 +# there to prevent editors from complaining about space-tab.
@@ -7416,7 +7416,9 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 +    test -r "$as_dir/$0" && as_myself=$as_dir/$0 && break
 +  done
 +IFS=$as_save_IFS
-+
+ 
+-# Work around bugs in pre-3.0 UWIN ksh.
+-$as_unset ENV MAIL MAILPATH
 +     ;;
 +esac
 +# We did not find ourselves, most probably we were run as `sh COMMAND'
@@ -7451,8 +7453,6 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 -    eval $as_var=C; export $as_var
 -  else
 -    $as_unset $as_var
--  fi
--done
 +LC_ALL=C
 +export LC_ALL
 +LANGUAGE=C
@@ -7473,7 +7473,8 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 +  if test "$3"; then
 +    as_lineno=${as_lineno-"$2"} as_lineno_stack=as_lineno_stack=$as_lineno_stack
 +    $as_echo "$as_me:${as_lineno-$LINENO}: error: $1" >&$3
-+  fi
+   fi
+-done
 +  $as_echo "$as_me: error: $1" >&2
 +  as_fn_exit $as_status
 +} # as_fn_error
@@ -7596,7 +7597,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  # Avoid depending upon Character Ranges.
  as_cr_letters='abcdefghijklmnopqrstuvwxyz'
  as_cr_LETTERS='ABCDEFGHIJKLMNOPQRSTUVWXYZ'
-@@ -5425,148 +4362,123 @@
+@@ -5425,148 +4362,123 @@ as_cr_Letters=$as_cr_letters$as_cr_LETTERS
  as_cr_digits='0123456789'
  as_cr_alnum=$as_cr_Letters$as_cr_digits
  
@@ -7846,7 +7847,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  
  # Sed expression to map a string onto a valid CPP name.
  as_tr_cpp="eval sed 'y%*$as_cr_letters%P$as_cr_LETTERS%;s%[^_$as_cr_alnum]%_%g'"
-@@ -5575,31 +4487,20 @@
+@@ -5575,31 +4487,20 @@ as_tr_cpp="eval sed 'y%*$as_cr_letters%P$as_cr_LETTERS%;s%[^_$as_cr_alnum]%_%g'"
  as_tr_sh="eval sed 'y%*+%pp%;s%[^_$as_cr_alnum]%_%g'"
  
  
@@ -7860,13 +7861,14 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 -$as_unset CDPATH
 -
  exec 6>&1
+-
+-# Open the log real soon, to keep \$[0] and so on meaningful, and to
 +## ----------------------------------- ##
 +## Main body of $CONFIG_STATUS script. ##
 +## ----------------------------------- ##
 +_ASEOF
 +test $as_write_fail = 0 && chmod +x $CONFIG_STATUS || ac_write_fail=1
- 
--# Open the log real soon, to keep \$[0] and so on meaningful, and to
++
 +cat >>$CONFIG_STATUS <<\_ACEOF || ac_write_fail=1
 +# Save the log message, to keep $0 and so on meaningful, and to
  # report actual input values of CONFIG_FILES etc. instead of their
@@ -7888,7 +7890,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  
    CONFIG_FILES    = $CONFIG_FILES
    CONFIG_HEADERS  = $CONFIG_HEADERS
-@@ -5607,124 +4508,106 @@
+@@ -5607,124 +4508,106 @@ generated by GNU Autoconf 2.59.  Invocation command line was
    CONFIG_COMMANDS = $CONFIG_COMMANDS
    $ $0 $@
  
@@ -8061,7 +8063,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  
    esac
    shift
-@@ -5738,32 +4621,46 @@
+@@ -5738,32 +4621,46 @@ if $ac_cs_silent; then
  fi
  
  _ACEOF
@@ -8122,7 +8124,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  # If the user did not use the arguments to specify the items to instantiate,
  # then the envvar interface is used.  Set only those that are not.
  # We use the long form for the default assignment because of an extremely
-@@ -5773,344 +4670,403 @@
+@@ -5773,344 +4670,403 @@ if $ac_need_defaults; then
  fi
  
  # Have a temporary directory for convenience.  Make it in the build tree
@@ -8381,9 +8383,29 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 -s,@LIBOBJS@,$LIBOBJS,;t t
 -s,@LTLIBOBJS@,$LTLIBOBJS,;t t
 -CEOF
--
+ 
 -_ACEOF
--
++eval set X "  :F $CONFIG_FILES      "
++shift
++for ac_tag
++do
++  case $ac_tag in
++  :[FHLC]) ac_mode=$ac_tag; continue;;
++  esac
++  case $ac_mode$ac_tag in
++  :[FHL]*:*);;
++  :L* | :C*:*) as_fn_error "invalid tag \`$ac_tag'" "$LINENO" 5;;
++  :[FH]-) ac_tag=-:-;;
++  :[FH]*) ac_tag=$ac_tag:$ac_tag.in;;
++  esac
++  ac_save_IFS=$IFS
++  IFS=:
++  set x $ac_tag
++  IFS=$ac_save_IFS
++  shift
++  ac_file=$1
++  shift
+ 
 -  cat >>$CONFIG_STATUS <<\_ACEOF
 -  # Split the substitutions into bite-sized pieces for seds with
 -  # small command number limits, like on Digital OSF/1 and HP-UX.
@@ -8416,28 +8438,6 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 -      ac_sed_frag=`expr $ac_sed_frag + 1`
 -      ac_beg=$ac_end
 -      ac_end=`expr $ac_end + $ac_max_sed_lines`
-+
-+eval set X "  :F $CONFIG_FILES      "
-+shift
-+for ac_tag
-+do
-+  case $ac_tag in
-+  :[FHLC]) ac_mode=$ac_tag; continue;;
-+  esac
-+  case $ac_mode$ac_tag in
-+  :[FHL]*:*);;
-+  :L* | :C*:*) as_fn_error "invalid tag \`$ac_tag'" "$LINENO" 5;;
-+  :[FH]-) ac_tag=-:-;;
-+  :[FH]*) ac_tag=$ac_tag:$ac_tag.in;;
-+  esac
-+  ac_save_IFS=$IFS
-+  IFS=:
-+  set x $ac_tag
-+  IFS=$ac_save_IFS
-+  shift
-+  ac_file=$1
-+  shift
-+
 +  case $ac_mode in
 +  :L) ac_source=$1;;
 +  :[FH])
@@ -8605,8 +8605,15 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 -  *) # Relative path.
 -    ac_srcdir=$ac_top_builddir$srcdir$ac_dir_suffix
 -    ac_top_srcdir=$ac_top_builddir$srcdir ;;
--esac
--
++    ac_top_srcdir=$srcdir
++    ac_abs_top_srcdir=$srcdir ;;
++  *) # Relative name.
++    ac_srcdir=$ac_top_build_prefix$srcdir$ac_dir_suffix
++    ac_top_srcdir=$ac_top_build_prefix$srcdir
++    ac_abs_top_srcdir=$ac_pwd/$srcdir ;;
+ esac
++ac_abs_srcdir=$ac_abs_top_srcdir$ac_dir_suffix
+ 
 -# Do not use `cd foo && pwd` to compute absolute paths, because
 -# the directories may not exist.
 -case `pwd` in
@@ -8644,21 +8651,15 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 -  [\\/]* | ?:[\\/]* ) ac_abs_top_srcdir=$ac_top_srcdir;;
 -  *) ac_abs_top_srcdir=$ac_abs_builddir/$ac_top_srcdir;;
 -  esac;;
-+    ac_top_srcdir=$srcdir
-+    ac_abs_top_srcdir=$srcdir ;;
-+  *) # Relative name.
-+    ac_srcdir=$ac_top_build_prefix$srcdir$ac_dir_suffix
-+    ac_top_srcdir=$ac_top_build_prefix$srcdir
-+    ac_abs_top_srcdir=$ac_pwd/$srcdir ;;
- esac
-+ac_abs_srcdir=$ac_abs_top_srcdir$ac_dir_suffix
- 
+-esac
  
 +  case $ac_mode in
 +  :F)
 +  #
 +  # CONFIG_FILE
 +  #
+ 
++_ACEOF
  
 -  if test x"$ac_file" != x-; then
 -    { echo "$as_me:$LINENO: creating $ac_file" >&5
@@ -8675,8 +8676,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 -  fi
 -  configure_input=$configure_input"Generated from `echo $ac_file_in |
 -				     sed 's,.*/,,'` by configure."
-+_ACEOF
- 
+-
 -  # First look for the input files in the build tree, otherwise in the
 -  # src tree.
 -  ac_file_inputs=`IFS=:
@@ -8787,9 +8787,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 +which seems to be undefined.  Please make sure it is defined." >&5
 +$as_echo "$as_me: WARNING: $ac_file contains a reference to the variable \`datarootdir'
 +which seems to be undefined.  Please make sure it is defined." >&2;}
- 
--done
--_ACEOF
++
 +  rm -f "$tmp/stdin"
 +  case $ac_file in
 +  -) cat "$tmp/out" && rm -f "$tmp/out";;
@@ -8797,16 +8795,18 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
 +  esac \
 +  || as_fn_error "could not create $ac_file" "$LINENO" 5
 + ;;
-+
-+
-+
-+  esac
-+
-+done # for ac_tag
+ 
+-done
+-_ACEOF
  
 -cat >>$CONFIG_STATUS <<\_ACEOF
  
 -{ (exit 0); exit 0; }
++  esac
++
++done # for ac_tag
++
++
 +as_fn_exit 0
  _ACEOF
 -chmod +x $CONFIG_STATUS
@@ -8818,7 +8818,7 @@ Description: Rerun autoconf for support for GNU/kFreeBSD.
  
  # configure is writing to config.log, and then calls config.status.
  # config.status does its own redirection, appending to config.log.
-@@ -6130,6 +5086,10 @@
+@@ -6130,6 +5086,10 @@ if test "$no_create" != yes; then
    exec 5>>config.log
    # Use ||, not &&, to avoid exiting from the if with $? = 1, which
    # would make configure fail if this is the last instruction.

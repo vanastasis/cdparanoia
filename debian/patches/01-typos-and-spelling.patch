@@ -1,12 +1,18 @@
-Author: A Costa <agcosta@gis.net>
-Author: Torquil Macdonald Sørensen <torquil@gmail.com>
-Author: Rogério Brito <rbrito@ime.usp.br>
-Description: Fixes some typos and spelling mistakes.
+From: A Costa <agcosta@gis.net>
+Date: Tue, 30 Jan 2018 13:50:59 +0900
+Subject: Fixes some typos and spelling mistakes.
+
 Bug-Debian: http://bugs.debian.org/552209
 Bug-Debian: http://bugs.debian.org/572482
 Forwarded: yes
 Last-Updated: 2010-11-06
+---
+ cdparanoia.1 | 119 +++++++++++++++++++++++++++++++++++------------------------
+ main.c       |  27 ++++++++------
+ 2 files changed, 86 insertions(+), 60 deletions(-)
 
+diff --git a/cdparanoia.1 b/cdparanoia.1
+index cb625cc..c588403 100644
 --- a/cdparanoia.1
 +++ b/cdparanoia.1
 @@ -1,16 +1,17 @@
@@ -30,7 +36,7 @@ Last-Updated: 2010-11-06
  makes are supported;
  .B cdparanoia
  can determine if the target drive is CDDA capable.
-@@ -24,12 +25,12 @@
+@@ -24,12 +25,12 @@ and scratch reconstruction capability.
  .TP 
  .B \-A --analyze-drive
  Run and log a complete analysis of drive caching, timing and reading behavior;
@@ -45,7 +51,7 @@ Last-Updated: 2010-11-06
  for setup and debugging.
  
  .TP
-@@ -46,7 +47,7 @@
+@@ -46,7 +47,7 @@ Save result summary to file, default filename cdparanoia.log.
  
  .TP
  .B \-L --log-debug [file]
@@ -54,7 +60,7 @@ Last-Updated: 2010-11-06
  
  .TP
  .B \-V --version
-@@ -54,12 +55,12 @@
+@@ -54,12 +55,12 @@ Print the program version and quit.
  
  .TP
  .B \-Q --query
@@ -69,7 +75,7 @@ Last-Updated: 2010-11-06
  
  .TP
  .B \-h --help
-@@ -69,7 +70,7 @@
+@@ -69,7 +70,7 @@ usage and options.
  
  .TP
  .B \-p --output-raw
@@ -78,7 +84,7 @@ Last-Updated: 2010-11-06
  .B \-r 
  or 
  .B \-R
-@@ -77,40 +78,46 @@
+@@ -77,40 +78,46 @@ as described below.
  
  .TP
  .B \-r --output-raw-little-endian
@@ -133,7 +139,7 @@ Last-Updated: 2010-11-06
  
  .TP
  .B \-C --force-cdrom-big-endian
-@@ -122,7 +129,7 @@
+@@ -122,7 +129,7 @@ Force the interface backend to do atomic reads of
  .B n
  sectors per read.  This number can be misleading; the kernel will often
  split read requests into multiple atomic reads (the automated Paranoia
@@ -142,7 +148,7 @@ Last-Updated: 2010-11-06
  range. 
  .B This option should generally not be used.
  
-@@ -131,13 +138,13 @@
+@@ -131,13 +138,13 @@ range.
  Force the interface backend to read from
  .B device
  rather than the first readable CDROM drive it finds.  This can be used
@@ -158,7 +164,7 @@ Last-Updated: 2010-11-06
  is obsolete in Linux 2.6 if it is present at all.  
  .B \-k 
  cannot be used 
-@@ -149,22 +156,22 @@
+@@ -149,22 +156,22 @@ or
  
  .TP
  .BI "\-g --force-generic-device " device
@@ -187,7 +193,7 @@ Last-Updated: 2010-11-06
  which are low on memory.
  
  .TP
-@@ -184,16 +191,19 @@
+@@ -184,16 +191,19 @@ every track seeming to start too late (losing a bit of the beginning
  and catching a bit of the next track).
  .B \-T
  accounts for this behavior.  Note that this option will cause
@@ -210,7 +216,7 @@ Last-Updated: 2010-11-06
  known user data area of the disc, probably causing read errors on most
  drives and possibly even hard lockups on some buggy hardware.
  
-@@ -202,8 +212,11 @@
+@@ -202,8 +212,11 @@ drives and possibly even hard lockups on some buggy hardware.
  .B \-Z --disable-paranoia
  Disable 
  .B all
@@ -224,7 +230,7 @@ Last-Updated: 2010-11-06
  This option implies that 
  .B \-Y
  is active.
-@@ -211,7 +224,9 @@
+@@ -211,7 +224,9 @@ is active.
  .TP
  .B \-z --never-skip[=max_retries]
  Do not accept any skips; retry forever if needed.  An optional maximum
@@ -235,7 +241,7 @@ Last-Updated: 2010-11-06
  currently 20.
  
  .TP
-@@ -221,7 +236,7 @@
+@@ -221,7 +236,7 @@ boundaries is performed. It can wedge if errors occur in the attempted overlap a
  
  .TP
  .B \-X --abort-on-skip
@@ -244,7 +250,7 @@ Last-Updated: 2010-11-06
  
  .SH OUTPUT SMILIES
  .TP
-@@ -282,7 +297,9 @@
+@@ -282,7 +297,9 @@ Unreported loss of streaming/other error in read
  .B
     !  
  Errors found after stage 1 correction; the drive is making the
@@ -255,7 +261,7 @@ Last-Updated: 2010-11-06
  detecting them.
  .TP
  .B
-@@ -295,8 +312,9 @@
+@@ -295,8 +312,9 @@ Uncorrected error/skip
  
  .SH SPAN ARGUMENT
  
@@ -267,7 +273,7 @@ Last-Updated: 2010-11-06
  .B NOTE:
  Unless the span is a simple number, it's generally a good idea to
  quote the span argument to protect it from the shell.
-@@ -307,7 +325,7 @@
+@@ -307,7 +325,7 @@ specification.  The syntax of an offset/span takes the rough form:
  1[ww:xx:yy.zz]-2[aa:bb:cc.dd] 
  .P
  Here, 1 and 2 are track numbers; the numbers in brackets provide a
@@ -276,7 +282,7 @@ Last-Updated: 2010-11-06
  hours/minutes/seconds/sectors format. Zero fields need not be
  specified: [::20], [:20], [20], [20.], etc, would be interpreted as
  twenty seconds, [10:] would be ten minutes, [.30] would be thirty
-@@ -315,7 +333,7 @@
+@@ -315,7 +333,7 @@ sectors (75 sectors per second).
  .P
  When only a single offset is supplied, it is interpreted as a starting
  offset and ripping will continue to the end of the track.  If a single
@@ -285,7 +291,7 @@ Last-Updated: 2010-11-06
  offset is taken to be the start or end of the disc, respectively. Thus:
  
  .TP
-@@ -335,18 +353,18 @@
+@@ -335,18 +353,18 @@ Specifies ripping from the beginning of the disc up to 2:[30.35]
  .B 2-4          
  Specifies ripping from the beginning of track 2 to the end of track 4.
  .P
@@ -307,7 +313,7 @@ Last-Updated: 2010-11-06
  .P
         cdparanoia -B 
  .TP
-@@ -354,26 +372,30 @@
+@@ -354,26 +372,30 @@ Extract from track 1, time 0:30.12 to 1:10.00:
  .P
         cdparanoia "1[:30.12]-1[1:10]"
  .TP
@@ -344,7 +350,7 @@ Last-Updated: 2010-11-06
  .P
  Joerg Schilling has also contributed SCSI expertise through his
  generic SCSI transport library.
-@@ -381,5 +403,6 @@
+@@ -381,5 +403,6 @@ generic SCSI transport library.
  .SH AUTHOR
  Monty <monty@xiph.org>
  .P
@@ -352,9 +358,11 @@ Last-Updated: 2010-11-06
 +.B cdparanoia's
 +homepage may be found at:
  http://www.xiph.org/paranoia/
+diff --git a/main.c b/main.c
+index 664acac..24d6ca3 100644
 --- a/main.c
 +++ b/main.c
-@@ -51,7 +51,7 @@
+@@ -51,7 +51,7 @@ static long parse_offset(cdrom_drive *d, char *offset, int begin){
  
    if(offset==NULL)return(-1);
  
@@ -363,7 +371,7 @@ Last-Updated: 2010-11-06
    temp=strchr(offset,']');
    if(temp){
      *temp='\0';
-@@ -221,14 +221,14 @@
+@@ -221,14 +221,14 @@ VERSION"\n"
  "  -V --version                    : print version info and quit\n"
  "  -Q --query                      : autosense drive, query disc and quit\n"
  "  -B --batch                      : 'batch' mode (saves each track to a\n"
@@ -382,7 +390,7 @@ Last-Updated: 2010-11-06
  "  -w --output-wav                 : output as WAV file (default)\n"
  "  -f --output-aiff                : output as AIFF file\n"
  "  -a --output-aifc                : output as AIFF-C file\n\n"
-@@ -295,7 +295,7 @@
+@@ -295,7 +295,7 @@ VERSION"\n"
  "                       1[ww:xx:yy.zz]-2[aa:bb:cc.dd] \n\n"
  
  "Here, 1 and 2 are track numbers; the numbers in brackets provide a\n"
@@ -391,7 +399,7 @@ Last-Updated: 2010-11-06
  "hours/minutes/seconds/sectors format. Zero fields need not be\n"
  "specified: [::20], [:20], [20], [20.], etc, would be interpreted as\n"
  "twenty seconds, [10:] would be ten minutes, [.30] would be thirty\n"
-@@ -303,7 +303,7 @@
+@@ -303,7 +303,7 @@ VERSION"\n"
  
  "When only a single offset is supplied, it is interpreted as a starting\n"
  "offset and ripping will continue to the end of he track.  If a single\n"
@@ -400,7 +408,7 @@ Last-Updated: 2010-11-06
  "offset is taken to be the start or end of the disc, respectively. Thus:\n\n"
  
  "    1:[20.35]    Specifies ripping from track 1, second 20, sector 35 to \n"
-@@ -320,15 +320,18 @@
+@@ -320,15 +320,18 @@ VERSION"\n"
  "    2-4          Specifies ripping from the beginning of track two to the\n"
  "                 end of track 4.\n\n"
  
@@ -422,7 +430,7 @@ Last-Updated: 2010-11-06
  "  C) extract from track 1, time 0:30.12 to 1:10.00:\n"
  "       cdparanoia \"1[:30.12]-1[1:10]\"\n\n"
  
-@@ -726,7 +729,7 @@
+@@ -726,7 +729,7 @@ int main(int argc,char *argv[]){
        break;
      case 'g':
        if(force_cooked_device){
@@ -431,7 +439,7 @@ Last-Updated: 2010-11-06
  	exit(1);
        }
        force_cooked_device=NULL;
-@@ -735,7 +738,7 @@
+@@ -735,7 +738,7 @@ int main(int argc,char *argv[]){
        break;
      case 'k':
        if(force_generic_device || force_cdrom_device){
