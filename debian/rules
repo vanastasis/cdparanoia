@@ -4,7 +4,7 @@ export CFLAGS += -fPIC -g
 export LDFLAGS += -fPIC
 
 %:
-	dh $@ 
+	dh $@ --no-parallel
 
 override_dh_auto_install:
 	dh_auto_install -- prefix=$(CURDIR)/debian/tmp/usr
