@@ -1,3 +1,13 @@
+cdparanoia (3.10.2+debian-13) unstable; urgency=medium
+
+  * debian/control: Update Vcs-*.
+  * debian/rules: Add option --no-parallel (Closes: #888727)
+  * debian/patches/0009-dh-autoconf-genrate-config-files.patch
+  * debian/rules: Copy config.guess and config.sub to update config
+    files by dh-autoreconf (Closes: #888725)
+
+ -- TANIGUCHI Takaki <takaki@debian.org>  Tue, 30 Jan 2018 14:28:04 +0900
+
 cdparanoia (3.10.2+debian-12) unstable; urgency=medium
 
   * Bump Standards-Version 4.1.3
