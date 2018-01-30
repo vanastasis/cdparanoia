@@ -6,10 +6,10 @@ export LDFLAGS += -fPIC
 %:
 	dh $@ --no-parallel
 
-override_dh_autoreconf:
+override_dh_build:
 	cp configure.guess config.guess
 	cp configure.sub config.sub
-	dh_autoreconf
+	dh_build
 
 override_dh_auto_install:
 	dh_auto_install -- prefix=$(CURDIR)/debian/tmp/usr
