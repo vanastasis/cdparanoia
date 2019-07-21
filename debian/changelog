@@ -2,6 +2,7 @@ cdparanoia (3.10.2+debian-14) UNRELEASED; urgency=medium
 
   * Use secure URI in debian/watch.
   * Trim trailing whitespace.
+  * Use secure URI in Homepage field.
 
  -- Debian Janitor <janitor@jelmer.uk>  Sun, 21 Jul 2019 15:51:33 +0000
 
