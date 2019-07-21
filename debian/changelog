@@ -1,3 +1,9 @@
+cdparanoia (3.10.2+debian-14) UNRELEASED; urgency=medium
+
+  * Use secure URI in debian/watch.
+
+ -- Debian Janitor <janitor@jelmer.uk>  Sun, 21 Jul 2019 15:51:33 +0000
+
 cdparanoia (3.10.2+debian-13) unstable; urgency=medium
 
   * debian/control: Update Vcs-*.
