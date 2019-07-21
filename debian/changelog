@@ -4,6 +4,7 @@ cdparanoia (3.10.2+debian-14) UNRELEASED; urgency=medium
   * Trim trailing whitespace.
   * Use secure URI in Homepage field.
   * Use secure copyright file specification URI.
+  * Add missing colon in closes line.
 
  -- Debian Janitor <janitor@jelmer.uk>  Sun, 21 Jul 2019 15:51:33 +0000
 
@@ -296,7 +297,7 @@ cdparanoia (3a9.8-7) unstable; urgency=low
 
 cdparanoia (3a9.8-6) unstable; urgency=low
 
-  * Closes #99703.  Andres Salomon was kind enough to send a patch
+  * Closes: #99703.  Andres Salomon was kind enough to send a patch
   addressing this bug, as well as moving to a much more debhelper focused
   build.  Joey Hess also was kind enough to give me some debhelper
   guidance.
