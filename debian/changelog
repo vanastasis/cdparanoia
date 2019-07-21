@@ -1,6 +1,7 @@
 cdparanoia (3.10.2+debian-14) UNRELEASED; urgency=medium
 
   * Use secure URI in debian/watch.
+  * Trim trailing whitespace.
 
  -- Debian Janitor <janitor@jelmer.uk>  Sun, 21 Jul 2019 15:51:33 +0000
 
@@ -44,7 +45,7 @@ cdparanoia (3.10.2+debian-11) unstable; urgency=low
   * debian/control: use kfreebsd-any instead of particular architectures
     (Closes: #634764)
   * Apply multiarch patch (Closes: #650988)
-  * Bump Standards-Version to 3.9.3. 
+  * Bump Standards-Version to 3.9.3.
 
  -- TANIGUCHI Takaki <takaki@debian.org>  Sat, 14 Jul 2012 15:40:47 +0900
 
@@ -83,7 +84,7 @@ cdparanoia (3.10.2+debian-10) unstable; urgency=low
 cdparanoia (3.10.2+debian-9) unstable; urgency=low
 
   * New maintainer (Closes: #543904)
-  * debian/control: add Vcs-*. 
+  * debian/control: add Vcs-*.
 
  -- TANIGUCHI Takaki <takaki@debian.org>  Mon, 23 Nov 2009 10:28:07 +0900
 
