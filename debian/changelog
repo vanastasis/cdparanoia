@@ -1,3 +1,15 @@
+cdparanoia (3.10.2+debian-14) UNRELEASED; urgency=medium
+
+  * Use secure URI in debian/watch.
+  * Trim trailing whitespace.
+  * Use secure URI in Homepage field.
+  * Use secure copyright file specification URI.
+  * Add missing colon in closes line.
+  * Bump debhelper from old 10 to 12.
+  * Set upstream metadata fields: Repository.
+
+ -- Debian Janitor <janitor@jelmer.uk>  Sun, 21 Jul 2019 15:51:33 +0000
+
 cdparanoia (3.10.2+debian-13) unstable; urgency=medium
 
   * debian/control: Update Vcs-*.
@@ -38,7 +50,7 @@ cdparanoia (3.10.2+debian-11) unstable; urgency=low
   * debian/control: use kfreebsd-any instead of particular architectures
     (Closes: #634764)
   * Apply multiarch patch (Closes: #650988)
-  * Bump Standards-Version to 3.9.3. 
+  * Bump Standards-Version to 3.9.3.
 
  -- TANIGUCHI Takaki <takaki@debian.org>  Sat, 14 Jul 2012 15:40:47 +0900
 
@@ -77,7 +89,7 @@ cdparanoia (3.10.2+debian-10) unstable; urgency=low
 cdparanoia (3.10.2+debian-9) unstable; urgency=low
 
   * New maintainer (Closes: #543904)
-  * debian/control: add Vcs-*. 
+  * debian/control: add Vcs-*.
 
  -- TANIGUCHI Takaki <takaki@debian.org>  Mon, 23 Nov 2009 10:28:07 +0900
 
@@ -287,7 +299,7 @@ cdparanoia (3a9.8-7) unstable; urgency=low
 
 cdparanoia (3a9.8-6) unstable; urgency=low
 
-  * Closes #99703.  Andres Salomon was kind enough to send a patch
+  * Closes: #99703.  Andres Salomon was kind enough to send a patch
   addressing this bug, as well as moving to a much more debhelper focused
   build.  Joey Hess also was kind enough to give me some debhelper
   guidance.
