@@ -1,5 +1,6 @@
-cdparanoia (3.10.2+debian-14) UNRELEASED; urgency=medium
+cdparanoia (3.10.2+debian-14) unstable; urgency=medium
 
+  [ Debian Janitor ]
   * Use secure URI in debian/watch.
   * Trim trailing whitespace.
   * Use secure URI in Homepage field.
@@ -8,7 +9,12 @@ cdparanoia (3.10.2+debian-14) UNRELEASED; urgency=medium
   * Bump debhelper from old 10 to 12.
   * Set upstream metadata fields: Repository.
 
- -- Debian Janitor <janitor@jelmer.uk>  Sun, 21 Jul 2019 15:51:33 +0000
+  [ TANIGUCHI Takaki ]
+  * Bump Standards-Version to 4.5.1
+  * Bump debian-compat to 13
+  * debian/not-installed: Add ignored header file.
+
+ -- TANIGUCHI Takaki <takaki@debian.org>  Sat, 13 Mar 2021 13:58:25 +0900
 
 cdparanoia (3.10.2+debian-13.1) unstable; urgency=medium
 
