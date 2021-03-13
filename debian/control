@@ -5,7 +5,7 @@ Maintainer: Optical Media Tools Team <pkg-opt-media-team@lists.alioth.debian.org
 Uploaders: TANIGUCHI Takaki <takaki@debian.org>,
 	Rogério Brito <rbrito@ime.usp.br>
 Build-Depends:
- debhelper-compat (= 12),
+ debhelper-compat (= 13),
  libcam-dev [kfreebsd-any]
 Standards-Version: 4.5.1
 Vcs-Browser: https://salsa.debian.org/optical-media-team/cdparanoia
