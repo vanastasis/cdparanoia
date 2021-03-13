@@ -10,6 +10,14 @@ cdparanoia (3.10.2+debian-14) UNRELEASED; urgency=medium
 
  -- Debian Janitor <janitor@jelmer.uk>  Sun, 21 Jul 2019 15:51:33 +0000
 
+cdparanoia (3.10.2+debian-13.1) unstable; urgency=medium
+
+  * Non-maintainer upload.
+  * debian/libcdparanoia-dev.install: Do not install unused utils.h (Closes:
+    #982321)
+
+ -- Sebastian Ramacher <sramacher@debian.org>  Mon, 15 Feb 2021 22:37:56 +0100
+
 cdparanoia (3.10.2+debian-13) unstable; urgency=medium
 
   * debian/control: Update Vcs-*.
