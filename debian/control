@@ -2,8 +2,7 @@ Source: cdparanoia
 Section: sound
 Priority: optional
 Maintainer: Optical Media Tools Team <pkg-opt-media-team@lists.alioth.debian.org>
-Uploaders: TANIGUCHI Takaki <takaki@debian.org>,
-	Rogério Brito <rbrito@ime.usp.br>
+Uploaders: TANIGUCHI Takaki <takaki@debian.org>
 Build-Depends:
  debhelper-compat (= 13),
  libcam-dev [kfreebsd-any]
