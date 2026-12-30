@@ -8,3 +8,4 @@
 cdparanoia-force-progress-bar.diff
 0009-dh-autoconf-generate-config-files.patch
 0010-java-dev-safe-transport-progress.patch
+0011-java-next-adaptive-diagnostics.patch

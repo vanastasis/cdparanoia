@@ -30,5 +30,24 @@ int main(void){
   assert(java_sgio_result(&hdr,0,0,1)==TR_MEDIUM);
   sense[2]=2;
   assert(java_sgio_result(&hdr,0,0,1)==TR_NOTREADY && errno==ENOMEDIUM);
-  puts("SG_IO: all 13 regression cases passed");
+  cdrom_drive d={0};
+  d.java_adaptive=1; d.nsectors=d.java_block_ceiling=27;
+  java_block_error(&d,TR_MEDIUM,EIO);
+  assert(d.nsectors==27);
+  java_block_error(&d,TR_EREAD,EIO);
+  assert(d.nsectors==14 && d.java_block_reductions==1);
+  java_block_error(&d,TR_UNDERRUN,EIO);
+  assert(d.nsectors==7 && d.java_block_reductions==2);
+  for(int i=0;i<255;i++)java_block_success(&d);
+  assert(d.nsectors==7);
+  java_block_success(&d);
+  assert(d.nsectors==14 && d.java_block_increases==1);
+  for(int i=0;i<256;i++)java_block_success(&d);
+  assert(d.nsectors==27 && d.java_block_increases==2);
+  for(int i=0;i<10;i++)java_block_error(&d,TR_EREAD,EIO);
+  assert(d.nsectors==1);
+  d.java_adaptive=0;
+  for(int i=0;i<300;i++)java_block_success(&d);
+  assert(d.nsectors==1);
+  puts("SG_IO: 13 regression cases plus adaptive request-size tests passed");
 }

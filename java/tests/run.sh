@@ -23,10 +23,22 @@ assert events[0]["sectors_done"] == 0
 assert events[1]["sectors_done"] == events[1]["sectors_total"] == 100
 assert events[1]["disc_sectors_done"] == 100
 assert events[1]["disc_sectors_total"] == 200
-print("JSON progress: passed")
+diag=[json.loads(line.removeprefix("JAVA_DIAGNOSTICS ")) for line in open(sys.argv[1]) if line.startswith("JAVA_DIAGNOSTICS ")]
+assert len(diag)==1 and diag[0]["event"]=="reader_done"
+assert diag[0]["requested_speed"]==8 and diag[0]["speed_changes"]==2
+assert diag[0]["transport_faults"]==6 and diag[0]["block_sectors"]==27
+assert diag[0]["speed_control_disabled"]==1
+print("JSON progress and diagnostics: passed")
 PY
-./cdparanoia -V 2>&1 | grep -F '10.2-java.0.1'
+./cdparanoia -V 2>&1 | grep -F '10.2-java.0.2'
 ./cdparanoia --help | grep -F -- '--java-progress'
+./cdparanoia --help | grep -F -- '--java-adaptive'
+./cdparanoia --help | grep -F -- '--java-diagnostics'
+for bad in 0 28 invalid; do
+  if ./cdparanoia --java-block-sectors "$bad" -V >/dev/null 2>&1; then
+    echo "Invalid block cap accepted: $bad" >&2; exit 1
+  fi
+done
 # No real optical drive is accessed in this test.
 if ./cdparanoia -d "$tmp/does-not-exist" -Q >"$tmp/query" 2>&1; then
   echo "ERROR: missing-drive query unexpectedly succeeded" >&2; exit 1

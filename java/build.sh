@@ -11,6 +11,7 @@ esac
 for tool in git patch make cc ar ranlib tar python3 sha256sum; do
     command -v "$tool" >/dev/null || { echo "Missing build dependency: $tool" >&2; exit 1; }
 done
+case "${JAVA_OPT:-O2}" in O2|O3) opt="-${JAVA_OPT:-O2}";; *) echo "JAVA_OPT must be O2 or O3" >&2; exit 2;; esac
 commit="$(git rev-parse --verify HEAD)"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT HUP INT TERM
@@ -25,20 +26,29 @@ git archive "$commit" | tar -x -C "$work"
     done < debian/patches/series
     # The Debian tree includes the generated configure script; no autoconf fetch.
     ./configure
-    make -j "${JOBS:-4}" lib
+    make -j "${JOBS:-4}" lib OPT="$opt -fsigned-char"
     # Static link keeps the fork's libraries independent of system cdparanoia.
-    make cdparanoia STATIC=TRUE CFLAGS='-O2 -fsigned-char'
+    make cdparanoia STATIC=TRUE CFLAGS="$opt -fsigned-char"
     sh java/tests/run.sh
     mkdir -p "$root/build-java"
     install -m 0755 cdparanoia "$root/build-java/cdparanoia-java"
 )
 printf '%s\n' "$commit" > "$root/build-java/commit.txt"
+printf '%s\n' "$opt" > "$root/build-java/optimization.txt"
 (cd "$root/build-java" && sha256sum cdparanoia-java > SHA256SUMS)
 if [ "${1:-}" = "--install" ]; then
     # Explicit user-local install, never replace /usr/bin/cdparanoia or its libs.
     public="$HOME/.local/bin/cdparanoia-java"
     private="$HOME/.local/share/java-cdparanoia/bin"
     mkdir -p "$(dirname "$public")" "$private"
+    # Preserve the tested baseline on the first upgrade.
+    if [ -x "$public" ] && "$public" -V 2>&1 | grep -q '10.2-java.0.1 ' &&
+       [ ! -e "$public-0.1" ]; then
+        install -m 0755 "$public" "$public-0.1"
+        echo "Preserved baseline: $public-0.1"
+    fi
+    install -m 0755 "$root/build-java/cdparanoia-java" "$public-0.2.new"
+    mv -f "$public-0.2.new" "$public-0.2"
     install -m 0755 "$root/build-java/cdparanoia-java" "$public.new"
     mv -f "$public.new" "$public"
     # A private executable with the stock name makes the existing GUI opt-in.

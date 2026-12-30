@@ -1,0 +1,381 @@
+Description: JAVA 0.2 adaptive SCSI request sizes, speed limits and diagnostics
+Forwarded: not-needed
+Author: JAVA Computers development
+
+--- a/main.c
++++ b/main.c
+@@ -218,6 +218,9 @@
+ "  -E --force-progress-bar         : force output of progress bar even if\n"
+ "                                    stderr is not a terminal\n"
+ "     --java-progress              : bounded JSON progress on stderr\n"
++"     --java-adaptive              : conservative adaptive speed and SCSI request size\n"
++"     --java-diagnostics           : JSON transport/correction counters at track boundaries\n"
++"     --java-block-sectors <n>     : cap read requests at 1..27 sensed sectors\n"
+ "  -l --log-summary [<file>]       : save result summary to file, default\n"
+ "                                    filename cdparanoia.log\n"
+ "  -L --log-debug   [<file>]       : save detailed device autosense and\n"
+@@ -348,6 +351,59 @@
+ long callscript=0;
+ long force_progress_bar=0;
+ static int java_progress=0;
++static int java_adaptive=0, java_diagnostics=0, java_block_limit=0;
++static int java_initial_speed=0, java_current_speed=0, java_speed_disabled=0;
++static unsigned long long java_callbacks[14], java_speed_changes=0;
++static unsigned long long java_prev_errors=0, java_prev_readerr=0;
++static long java_last_speed_sector=-1000;
++
++/* Explicit speed request is an upper limit, not measured hardware speed.
++   No acceleration after a downgrade within the disc. */
++static int java_next_speed(int speed){
++  if(speed>16)return 16;
++  if(speed>8)return 8;
++  if(speed>4)return 4;
++  return speed;
++}
++static void java_maybe_slow(cdrom_drive *drive,long sector){
++  unsigned long long e=drive->java_transport_errors;
++  unsigned long long r=java_callbacks[PARANOIA_CB_READERR];
++  int next;
++  if(!java_adaptive || java_speed_disabled || java_current_speed<=4)return;
++  if(e-java_prev_errors<2 && r-java_prev_readerr<3)return;
++  if(sector-java_last_speed_sector<225)return;
++  next=java_next_speed(java_current_speed);
++  java_prev_errors=e;java_prev_readerr=r;java_last_speed_sector=sector;
++  if(next>=java_current_speed)return;
++  if(cdda_speed_set(drive,next)){
++    java_speed_disabled=1;
++    fprintf(stderr,"JAVA adaptive: lower speed command not supported; drive remains in control.\n");
++  }else{
++    java_current_speed=next;java_speed_changes++;
++    fprintf(stderr,"JAVA adaptive: requested %dx after repeated transport/read corrections.\n",next);
++  }
++}
++static void java_emit_diagnostics(const char *event,cdrom_drive *drive,int track){
++  if(!java_diagnostics || !drive)return;
++  fprintf(stderr,"JAVA_DIAGNOSTICS {\"event\":\"%s\",\"track\":%d,"
++    "\"initial_speed\":%d,\"requested_speed\":%d,\"speed_changes\":%llu,"
++    "\"speed_control_disabled\":%d,\"block_sectors\":%d,\"block_ceiling\":%d,"
++    "\"read_commands\":%llu,\"raw_sectors\":%llu,\"transport_faults\":%llu,"
++    "\"short_reads\":%llu,\"block_reductions\":%llu,\"block_increases\":%llu,"
++    "\"read_callbacks\":%llu,\"verify_callbacks\":%llu,\"edge_fixups\":%llu,"
++    "\"atom_fixups\":%llu,\"scratch_callbacks\":%llu,\"repair_callbacks\":%llu,"
++    "\"skip_callbacks\":%llu,\"drift_callbacks\":%llu,\"backoff_callbacks\":%llu,"
++    "\"overlap_callbacks\":%llu,\"dropped_callbacks\":%llu,\"duped_callbacks\":%llu,"
++    "\"readerr_callbacks\":%llu,\"cacheerr_callbacks\":%llu}\n",
++    event,track,java_initial_speed,java_current_speed,java_speed_changes,
++    java_speed_disabled,drive->nsectors,drive->java_block_ceiling,
++    drive->java_read_commands,drive->java_raw_sectors,drive->java_transport_errors,
++    drive->java_short_reads,drive->java_block_reductions,drive->java_block_increases,
++    java_callbacks[0],java_callbacks[1],java_callbacks[2],java_callbacks[3],
++    java_callbacks[4],java_callbacks[5],java_callbacks[6],java_callbacks[7],
++    java_callbacks[8],java_callbacks[9],java_callbacks[10],java_callbacks[11],
++    java_callbacks[12],java_callbacks[13]);
++}
+ static long java_last_ms=-1;
+ 
+ /* Machine-readable, bounded progress based on accepted output sectors,
+@@ -419,6 +475,8 @@
+   char *smilie="= :-)";
+   
+   /* Skip detection must work when stderr is a pipe and in quiet mode. */
++  if(function>=0 && function<14 && (java_diagnostics || java_adaptive))
++    java_callbacks[function]++;
+   if(function==PARANOIA_CB_SKIP)skipped_flag=1;
+   if(callscript)
+     fprintf(stderr,"##: %d [%s] @ %ld\n",
+@@ -645,6 +703,9 @@
+ 	{"stderr-progress",no_argument,NULL,'e'},
+ 	{"force-progress-bar",no_argument,NULL,'E'},
+         {"java-progress",no_argument,NULL,1000},
++        {"java-adaptive",no_argument,NULL,1001},
++        {"java-diagnostics",no_argument,NULL,1002},
++        {"java-block-sectors",required_argument,NULL,1003},
+ 	{"search-for-drive",no_argument,NULL,'s'},
+ 	{"force-cdrom-little-endian",no_argument,NULL,'c'},
+ 	{"force-cdrom-big-endian",no_argument,NULL,'C'},
+@@ -827,6 +888,22 @@
+     case 1000:
+       java_progress=1;
+       break;
++    case 1001:
++      java_adaptive=1;
++      break;
++    case 1002:
++      java_diagnostics=1;
++      break;
++    case 1003:{
++      char *end;
++      long n=strtol(optarg,&end,10);
++      if(!*optarg || *end || n<1 || n>27){
++        report("JAVA block size must be between 1 and 27 sectors.");
++        exit(2);
++      }
++      java_block_limit=(int)n;
++      break;
++    }
+     case 'V':
+       fprintf(stderr,VERSION);
+       fprintf(stderr,"\n");
+@@ -1040,7 +1117,7 @@
+     }
+   }
+   if(force_cdrom_sectors!=-1){
+-    if(force_cdrom_sectors<0 || force_cdrom_sectors>100){
++    if(force_cdrom_sectors<1 || force_cdrom_sectors>100){
+       report("Default sector read size must be 1<= n <= 100\n");
+       cdda_close(d);
+       d=NULL;
+@@ -1076,7 +1153,22 @@
+     exit(1);
+   }
+ 
++  /* Adaptive cap starts only once autosense and allocation are complete.
++     SCSI/SG_IO only; cooked ioctl retains its existing size strategy. */
++  if(java_adaptive || java_diagnostics || java_block_limit){
++    if(d->interface==SGIO_SCSI || d->interface==SGIO_SCSI_BUGGY1 ||
++       d->interface==GENERIC_SCSI){
++      if(d->nsectors>27 && (java_adaptive || java_block_limit))d->nsectors=27;
++      if(java_block_limit && d->nsectors>java_block_limit)d->nsectors=java_block_limit;
++      d->java_block_ceiling=d->nsectors;
++      d->java_adaptive=java_adaptive;
++      d->java_clean_reads=0;
++      d->java_read_commands=d->java_raw_sectors=d->java_transport_errors=0;
++      d->java_short_reads=d->java_block_reductions=d->java_block_increases=0;
++    }
++  }
+   if(force_cdrom_speed==0)force_cdrom_speed=-1;
++  java_initial_speed=java_current_speed=force_cdrom_speed>0?force_cdrom_speed:0;
+   if(force_cdrom_speed!=-1){
+     report("\nAttempting to set speed to %dx... ",force_cdrom_speed);
+   }else{
+@@ -1085,6 +1177,8 @@
+   }
+ 
+   if(cdda_speed_set(d,force_cdrom_speed)){
++    java_speed_disabled=1;
++    java_current_speed=0;
+     if(verbose || force_cdrom_speed!=-1)
+       report("\tCDROM speed set FAILED. Continuing anyway...");
+   }else{
+@@ -1092,6 +1186,7 @@
+       report("\tdrive returned OK.");
+   }
+   
++  if(!query_only && !run_cache_test)java_emit_diagnostics("reader_start",d,-1);
+   if(run_cache_test){
+     int warn=analyze_cache(d, stderr, reportfile, force_cdrom_speed);
+     
+@@ -1419,6 +1514,7 @@
+             break;
+           }
+ 
++          java_maybe_slow(d,cursor);
+ 	  skipped_flag=0;
+ 	  cursor++;
+ 	  
+@@ -1494,6 +1590,7 @@
+           java_emit_progress("track_failed",batch_track,cursor-batch_first,
+             batch_last-batch_first+1,cursor-first_sector,
+             last_sector-first_sector+1,1);
++          java_emit_diagnostics("track_failed",d,batch_track);
+           /* Never report a failed track as done or continue a faulty batch. */
+           if(outfile_name[0]){
+             report("\nRemoving aborted file: %s",outfile_name);
+@@ -1505,6 +1602,7 @@
+         java_emit_progress("track_done",batch_track,batch_last-batch_first+1,
+           batch_last-batch_first+1,batch_last-first_sector+1,
+           last_sector-first_sector+1,1);
++        java_emit_diagnostics("track_done",d,batch_track);
+ 	report("\n");
+       }
+ 
+@@ -1513,9 +1611,10 @@
+     }
+   }
+ 
+-  report("Done.\n\n");
+-  
++  java_emit_diagnostics("reader_done",d,-1);
++  if(java_diagnostics)report("Closing optical reader...\n");
+   cdda_close(d);
++  report("Done.\n\n");
+   d=NULL;
+   if(logfile_open)
+     fclose(logfile);
+--- a/version.h
++++ b/version.h
+@@ -7,5 +7,5 @@
+  ******************************************************************/
+ 
+ 
+-#define VERSIONNUM "10.2-java.0.1"
++#define VERSIONNUM "10.2-java.0.2"
+ #define VERSION "cdparanoia III release " VERSIONNUM " (September 11, 2008)\n"
+--- a/interface/cdda_interface.h
++++ b/interface/cdda_interface.h
+@@ -100,6 +100,12 @@
+ 
+   sigset_t sigset;
+ 
++  /* JAVA 0.2: enabled only after the drive has completed autosense.
++     Limits never exceed the allocated read buffer. */
++  int java_adaptive, java_block_ceiling, java_clean_reads;
++  unsigned long long java_read_commands, java_raw_sectors, java_transport_errors;
++  unsigned long long java_short_reads, java_block_reductions, java_block_increases;
++
+ } cdrom_drive;
+ 
+ #define IS_AUDIO(d,i) (!(d->disc_toc[i].bFlags & 0x04))
+--- a/interface/scsi_interface.c
++++ b/interface/scsi_interface.c
+@@ -40,7 +40,7 @@
+ 
+ #include "drive_exceptions.h"
+ static void tweak_SG_buffer(cdrom_drive *d) {
+-  int table, reserved, cur, err;
++  int table, reserved=0, cur, err;
+   char buffer[256];
+ 
+ #if defined(__linux__)
+@@ -56,7 +56,8 @@
+     cur <<= 1; reserved = cur * (1<<9);
+     err = ioctl(d->cdda_fd, SG_SET_RESERVED_SIZE, &reserved);
+   } while(err >= 0 && (cur*(1<<9) < 0x40000000));
+-  ioctl(d->cdda_fd, SG_GET_RESERVED_SIZE, &reserved);
++  if(ioctl(d->cdda_fd, SG_GET_RESERVED_SIZE, &reserved)<0 || reserved<CD_FRAMESIZE_RAW)
++    reserved=MAX_BIG_BUFF_SIZE; /* bounded by userspace allocation below */
+ 
+   /* this doesn't currently ever work, but someday somebody might
+      implement working sg lists with SG_IO devices, so who knows... */
+@@ -97,7 +98,7 @@
+   sprintf(buffer,"\tSetting default read size to %d sectors (%d bytes).\n\n",
+ 	  d->nsectors,d->nsectors*CD_FRAMESIZE_RAW);
+ 
+-  if(cur==0) exit(1);
++  if(d->nsectors<1) exit(1);
+ 
+ #elif defined(__FreeBSD__) || defined(__FreeBSD_kernel__)
+   d->nsectors = 26;            /* FreeBSD only supports 64K I/O transfer size */
+@@ -1234,6 +1235,35 @@
+ }
+ 
+ 
++/* Only shrink after a transport/size failure, not a media sense error.
++   After 256 successful commands, cautiously grow within the sensed ceiling.
++   Do not alter secure overlap or synthesize missing audio. */
++static void java_block_error(cdrom_drive *d, int err, int saved_errno){
++  int next;
++  d->java_clean_reads=0;
++  if(!d->java_adaptive || d->nsectors<=1)return;
++  if(saved_errno!=ENOMEM && saved_errno!=EINVAL && err!=TR_UNDERRUN &&
++     err!=TR_OVERRUN && err!=TR_ILLEGAL && err!=TR_EREAD && err!=TR_UNKNOWN)return;
++  next=(d->nsectors+1)/2;
++  if(next<d->nsectors){
++    d->nsectors=next;
++    d->java_block_reductions++;
++  }
++}
++
++static void java_block_success(cdrom_drive *d){
++  int next;
++  if(!d->java_adaptive || d->nsectors>=d->java_block_ceiling)return;
++  if(++d->java_clean_reads<256)return;
++  d->java_clean_reads=0;
++  next=d->nsectors*2;
++  if(next>d->java_block_ceiling)next=d->java_block_ceiling;
++  if(next>d->nsectors){
++    d->nsectors=next;
++    d->java_block_increases++;
++  }
++}
++
+ static long scsi_read_map (cdrom_drive *d, void *p, long begin, long sectors,
+ 			   int (*map)(cdrom_drive *, void *, long, long, 
+ 				      unsigned char *)){
+@@ -1250,15 +1280,22 @@
+   while(1) {
+ 
+     memset(sense,0,sizeof(sense));
++    if(d->java_block_ceiling && p)d->java_read_commands++;
+     if((err=map(d,(p?buffer:NULL),begin,sectors,sense))){
+       int saved_errno=errno;
+       /* A disconnected device must not be reset or polled repeatedly. */
+       if(saved_errno==ENODEV || saved_errno==ENXIO || saved_errno==EBADF){
++        if(d->java_block_ceiling && p)d->java_transport_errors++;
+         cderror(d,"404: Optical drive disconnected or unavailable\n");
+         errno=saved_errno;
+         return(-404);
+       }
+       if(err<0 || err>TR_STREAMING)err=TR_UNKNOWN;
++      if(d->java_block_ceiling && p && saved_errno!=EINTR){
++        d->java_transport_errors++;
++        if(err==TR_UNDERRUN || err==TR_OVERRUN)d->java_short_reads++;
++        java_block_error(d,err,saved_errno);
++      }
+       if(d->report_all){
+ 	char b[256];
+ 
+@@ -1371,6 +1408,10 @@
+ 
+ 	i/=CD_FRAMESIZE_RAW;
+ 	if(i!=sectors){
++          if(d->java_block_ceiling){
++            d->java_short_reads++;
++            java_block_error(d,TR_UNDERRUN,EIO);
++          }
+ 	  if(d->report_all){
+ 	    char b[256];
+ 	    sprintf(b,"scsi_read underrun: pos=%ld len=%ld read=%ld retry=%d\n",
+@@ -1381,7 +1422,13 @@
+ 	  reset_scsi(d);
+ 	}
+ 	
+-	if(i>0)return(i);
++	if(i>0){
++          if(d->java_block_ceiling){
++            d->java_raw_sectors+=i;
++            if(i==sectors && !retry_count)java_block_success(d);
++          }
++          return(i);
++        }
+        
+       }else
+ 	break;
+@@ -1393,6 +1440,7 @@
+       return(-7);
+     }
+     if(sectors>1)sectors=sectors/2;
++    if(d->java_adaptive && sectors>d->nsectors)sectors=d->nsectors;
+     d->enable_cdda(d,0);
+     d->enable_cdda(d,1);
+ 
+@@ -1995,8 +2043,13 @@
+ 
+   d->error_retry=1;
+ #if defined(__linux__)
+-  d->private_data->sg_hd=realloc(d->private_data->sg_hd,d->nsectors*CD_FRAMESIZE_RAW + SG_OFF + 128);
+-  d->private_data->sg_buffer=((unsigned char *)d->private_data->sg_hd)+SG_OFF;
++  {
++    struct sg_header *newbuf;
++    newbuf=realloc(d->private_data->sg_hd,d->nsectors*CD_FRAMESIZE_RAW + SG_OFF + 128);
++    if(!newbuf){cderror(d,"300: Kernel memory error\n");return(-300);}
++    d->private_data->sg_hd=newbuf;
++    d->private_data->sg_buffer=((unsigned char *)newbuf)+SG_OFF;
++  }
+ #elif defined(__FreeBSD__) || defined(__FreeBSD_kernel__)
+   d->private_data->sg_buffer==realloc(d->private_data->sg_buffer,d->nsectors * CD_FRAMESIZE_RAW + 128);
+ #endif
+--- a/paranoia/paranoia.c
++++ b/paranoia/paranoia.c
+@@ -2397,7 +2397,10 @@
+   /* actual read loop */
+ 
+   while(sofar<totaltoread){
+-    long secread=sectatonce;  /* number of sectors to read this request */
++    long secread;
++    /* Adaptive reader may have changed its cap during the previous command. */
++    sectatonce=p->d->nsectors;
++    secread=sectatonce;  /* number of sectors to read this request */
+     long adjread=readat;      /* first sector to read for this request */
+     long thisread;            /* how many sectors were read this request */
+ 
