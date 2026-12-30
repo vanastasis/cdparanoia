@@ -1,0 +1,533 @@
+Description: JAVA Computers development 0.1: reliable SG_IO, strict skip failure and progress
+Forwarded: not-needed
+Author: JAVA Computers development
+
+--- a/main.c
++++ b/main.c
+@@ -29,6 +29,8 @@
+ #include <errno.h>
+ #include <math.h>
+ #include <sys/time.h>
++#include <time.h>
++#include <limits.h>
+ #include <sys/stat.h>
+ 
+ #include "interface/cdda_interface.h"
+@@ -215,6 +217,7 @@
+ "                                    stderr (for wrapper scripts)\n"
+ "  -E --force-progress-bar         : force output of progress bar even if\n"
+ "                                    stderr is not a terminal\n"
++"     --java-progress              : bounded JSON progress on stderr\n"
+ "  -l --log-summary [<file>]       : save result summary to file, default\n"
+ "                                    filename cdparanoia.log\n"
+ "  -L --log-debug   [<file>]       : save detailed device autosense and\n"
+@@ -344,6 +347,30 @@
+ long callend;
+ long callscript=0;
+ long force_progress_bar=0;
++static int java_progress=0;
++static long java_last_ms=-1;
++
++/* Machine-readable, bounded progress based on accepted output sectors,
++   never on the reader's lookahead position. */
++static void java_emit_progress(const char *event,int track,long done,
++                               long total,long disc_done,long disc_total,
++                               int force){
++  struct timespec now;
++  long ms;
++  if(!java_progress)return;
++  if(clock_gettime(CLOCK_MONOTONIC,&now)!=0){
++    if(!force)return;
++    ms=java_last_ms;
++  }else{
++    ms=now.tv_sec*1000L+now.tv_nsec/1000000L;
++    if(!force && java_last_ms>=0 && ms-java_last_ms<250)return;
++  }
++  java_last_ms=ms;
++  fprintf(stderr,"JAVA_PROGRESS {\"event\":\"%s\",\"track\":%d,"
++          "\"sectors_done\":%ld,\"sectors_total\":%ld,"
++          "\"disc_sectors_done\":%ld,\"disc_sectors_total\":%ld}\n",
++          event,track,done,total,disc_done,disc_total);
++}
+ 
+ static char *callback_strings[16]={"wrote",
+                                    "finished",
+@@ -391,6 +418,8 @@
+   static int cacheerr=0;
+   char *smilie="= :-)";
+   
++  /* Skip detection must work when stderr is a pipe and in quiet mode. */
++  if(function==PARANOIA_CB_SKIP)skipped_flag=1;
+   if(callscript)
+     fprintf(stderr,"##: %d [%s] @ %ld\n",
+ 	    function,(function>=-2&&function<=13?callback_strings[function+2]:
+@@ -594,10 +623,10 @@
+ 	    buffer[aheadposition+19]='>';
+ 	}
+    
+-	fprintf(stderr,buffer);
++	fprintf(stderr,"%s",buffer);
+        
+ 	if (logfile != NULL && function==-1) {
+-	  fprintf(logfile,buffer+1);
++	  fprintf(logfile,"%s",buffer+1);
+ 	  fprintf(logfile,"\n\n");
+ 	  fflush(logfile);
+ 	}
+@@ -615,6 +644,7 @@
+ struct option options [] = {
+ 	{"stderr-progress",no_argument,NULL,'e'},
+ 	{"force-progress-bar",no_argument,NULL,'E'},
++        {"java-progress",no_argument,NULL,1000},
+ 	{"search-for-drive",no_argument,NULL,'s'},
+ 	{"force-cdrom-little-endian",no_argument,NULL,'c'},
+ 	{"force-cdrom-big-endian",no_argument,NULL,'C'},
+@@ -660,8 +690,9 @@
+     if(temp==-1){
+       if(errno!=EINTR && errno!=EAGAIN)
+ 	return(-1);
+-      temp=0;
++      continue;
+     }
++    if(temp==0){errno=EIO;return(-1);}
+     words+=temp;
+   }
+   return(0);
+@@ -793,6 +824,9 @@
+     case 'E':
+       force_progress_bar=1;
+       break;
++    case 1000:
++      java_progress=1;
++      break;
+     case 'V':
+       fprintf(stderr,VERSION);
+       fprintf(stderr,"\n");
+@@ -1216,7 +1250,7 @@
+ 	d->disc_toc[d->tracks].dwStartSector++;
+ 
+       while(cursor<=last_sector){
+-	char outfile_name[256];
++	char outfile_name[PATH_MAX];
+ 	if(batch){
+ 	  batch_first=cursor;
+ 	  batch_last=
+@@ -1231,6 +1265,9 @@
+ 	
+ 	callbegin=batch_first;
+ 	callend=batch_last;
++        java_emit_progress("track_start",batch_track,0,
++          batch_last-batch_first+1,batch_first-first_sector,
++          last_sector-first_sector+1,1);
+ 	
+ 	/* argv[optind] is the span, argv[optind+1] (if exists) is outfile */
+ 	
+@@ -1246,39 +1283,31 @@
+ 	    }
+ 	    outfile_name[0]='\0';
+ 	  }else{
+-	    char path[256];
+-
+-	    char *post=strrchr(argv[optind+1],'/');
+-	    int pos=(post?post-argv[optind+1]+1:0);
+-	    char *file=argv[optind+1]+pos;
+-	    
+-	    path[0]='\0';
+-
+-	    if(pos)
+-	      strncat(path,argv[optind+1],pos>256?256:pos);
+-
+-	    if(batch)
+-	      snprintf(outfile_name,246,"%strack%02d.%s",path,batch_track,file);
+-	    else
+-	      snprintf(outfile_name,246,"%s%s",path,file);
++            const char *arg=argv[optind+1];
++            const char *post=strrchr(arg,'/');
++            int pos=post?(int)(post-arg+1):0;
++            const char *file=arg+pos;
++            int length;
++
++            if(!file[0]){
++              switch(output_type){
++              case 0: file="cdda.raw"; break;
++              case 1: file="cdda.wav"; break;
++              case 2: file="cdda.aifc"; break;
++              case 3: file="cdda.aiff"; break;
++              }
++            }
++            if(batch)
++              length=snprintf(outfile_name,sizeof(outfile_name),
++                              "%.*strack%02d.%s",pos,arg,batch_track,file);
++            else
++              length=snprintf(outfile_name,sizeof(outfile_name),
++                              "%.*s%s",pos,arg,file);
++            if(length<0 || (size_t)length>=sizeof(outfile_name)){
++              report("Output path is too long; refusing to truncate it.");
++              exit(1);
++            }
+ 
+-	    if(file[0]=='\0'){
+-	      switch(output_type){
+-	      case 0: /* raw */
+-		strcat(outfile_name,"cdda.raw");
+-		break;
+-	      case 1:
+-		strcat(outfile_name,"cdda.wav");
+-		break;
+-	      case 2:
+-		strcat(outfile_name,"cdda.aifc");
+-		break;
+-	      case 3:
+-		strcat(outfile_name,"cdda.aiff");
+-		break;
+-	      }
+-	    }
+-	    
+ 	    out=open(outfile_name,O_RDWR|O_CREAT|O_TRUNC,0666);
+ 	    if(out==-1){
+ 	      report("Cannot open specified output file %s: %s",outfile_name,
+@@ -1361,6 +1390,7 @@
+ 	while(cursor<=batch_last){
+ 	  /* read a sector */
+ 	  int16_t *readbuf=paranoia_read_limited(p,callback,max_retries);
++          int read_errno=errno;
+ 	  char *err=cdda_errors(d);
+ 	  char *mes=cdda_messages(d);
+ 
+@@ -1371,23 +1401,23 @@
+ 	  
+ 	  if(err)free(err);
+ 	  if(mes)free(mes);
+-	  if(readbuf==NULL){
+-	    if(errno==EBADF
++          if(readbuf==NULL){
++            if(read_errno==EBADF || read_errno==ENODEV || read_errno==ENXIO
+ #ifdef ENOMEDIUM
+-	    || errno==ENOMEDIUM
++               || read_errno==ENOMEDIUM
+ #endif
+-	    ){
+-	      report("\nparanoia_read: CDROM drive unavailable, bailing.\n");
+-	      exit(1);
+-	    }
+-	    skipped_flag=1;
+-	    report("\nparanoia_read: Unrecoverable error, bailing.\n");
+-	    break;
+-	  }
+-	  if(skipped_flag && abort_on_skip){
+-	    cursor=batch_last+1;
+-	    break;
+-	  }
++               ){
++              report("\nparanoia_read: Optical drive disconnected or unavailable.\n");
++            }else{
++              report("\nparanoia_read: Unrecoverable error, bailing.\n");
++            }
++            skipped_flag=1;
++            break;
++          }
++          if(skipped_flag && abort_on_skip){
++            report("\nparanoia_read: Unrecoverable skipped sector.\n");
++            break;
++          }
+ 
+ 	  skipped_flag=0;
+ 	  cursor++;
+@@ -1404,6 +1434,10 @@
+ 	    report("Error writing output: %s",strerror(errno));
+ 	    exit(1);
+ 	  }
++          if(cursor<=batch_last)
++            java_emit_progress("progress",batch_track,cursor-batch_first,
++              batch_last-batch_first+1,cursor-first_sector,
++              last_sector-first_sector+1,0);
+ 	  offset_skip=0;
+ 	  
+ 	  if(output_endian!=bigendianp()){
+@@ -1424,7 +1458,8 @@
+ 		      "                                           \r%s%s\n",
+ 		      mes?mes:"",err?err:"");
+ 	  
+-	    if(err)free(err);if(mes)free(mes);
++	    if(err)free(err);
++            if(mes)free(mes);
+ 	    if(readbuf==NULL){
+ 	      skipped_flag=1;
+ 	      report("\nparanoia_read: Unrecoverable error reading through "
+@@ -1451,21 +1486,25 @@
+ 	    }
+ 	  }
+ 	}
+-	callback(cursor*(CD_FRAMESIZE_RAW/2)-1,-1);
+-	buffering_close(out);
+-	if(skipped_flag){
+-	  /* remove the file */
+-	  report("\nRemoving aborted file: %s",outfile_name);
+-	  unlink(outfile_name);
+-	  /* make the cursor correct if we have another track */
+-	  if(batch_track!=-1){
+-	    batch_track++;
+-	    cursor=cdda_track_firstsector(d,batch_track);
+-	    paranoia_seek(p,cursor,SEEK_SET);      
+-	    offset_skip=sample_offset*4;
+-	    offset_buffer_used=0;
+-	  }
+-	}
++        if(buffering_close(out)){
++          report("Error writing output: %s",strerror(errno));
++          skipped_flag=1;
++        }
++        if(skipped_flag){
++          java_emit_progress("track_failed",batch_track,cursor-batch_first,
++            batch_last-batch_first+1,cursor-first_sector,
++            last_sector-first_sector+1,1);
++          /* Never report a failed track as done or continue a faulty batch. */
++          if(outfile_name[0]){
++            report("\nRemoving aborted file: %s",outfile_name);
++            unlink(outfile_name);
++          }
++          exit(1);
++        }
++        callback(cursor*(CD_FRAMESIZE_RAW/2)-1,-1);
++        java_emit_progress("track_done",batch_track,batch_last-batch_first+1,
++          batch_last-batch_first+1,batch_last-first_sector+1,
++          last_sector-first_sector+1,1);
+ 	report("\n");
+       }
+ 
+--- a/interface/scsi_interface.c
++++ b/interface/scsi_interface.c
+@@ -22,12 +22,14 @@
+   struct timespec tv2;
+   int ret1=clock_gettime(d->private_data->clock,&tv1);
+   int ret2=ioctl(fd, command,arg);
++  int saved_errno=errno;
+   int ret3=clock_gettime(d->private_data->clock,&tv2);
+   if(ret1<0 || ret3<0){
+     d->private_data->last_milliseconds=-1;
+   }else{
+     d->private_data->last_milliseconds = (tv2.tv_sec-tv1.tv_sec)*1000. + (tv2.tv_nsec-tv1.tv_nsec)/1000000.;
+   }
++  errno=saved_errno;
+   return ret2;
+ }
+ 
+@@ -356,6 +358,50 @@
+   return(0);
+ }
+ 
++/* Linux SG_IO transport status is separate from SCSI target status.
++ * An ioctl returning zero does not mean the command succeeded. */
++static int java_sgio_result(const struct sg_io_hdr *hdr, int rc,
++                            int write_command, int exact_audio){
++  int result;
++  if(rc<0) return write_command ? TR_EWRITE : TR_EREAD;
++  if(hdr->host_status){
++    /* DID_NO_CONNECT and DID_BAD_TARGET: do not retry a vanished target. */
++    errno=(hdr->host_status==0x01 || hdr->host_status==0x04) ? ENODEV :
++          hdr->host_status==0x03 ? ETIMEDOUT : EIO;
++    return write_command ? TR_EWRITE : TR_EREAD;
++  }
++  if(hdr->status){
++    if(hdr->sb_len_wr<14 || !hdr->sbp[0]){
++      errno=EIO;
++      return TR_UNKNOWN;
++    }
++    result=check_sbp_error(hdr->status,hdr->sbp);
++    if(result) return result;
++    /* Only fixed-format recovered errors may proceed to length checking. */
++    if((hdr->sbp[0]&0x7f)!=0x70 && (hdr->sbp[0]&0x7f)!=0x71){
++      errno=EIO;
++      return TR_UNKNOWN;
++    }
++    if((hdr->sbp[2]&0xf)!=1){
++      errno=EIO;
++      return TR_UNKNOWN;
++    }
++  }
++  /* DRIVER_SENSE is valid for a recovered target status; other driver
++     failures must not be treated as audio. */
++  if((hdr->driver_status&0xf) &&
++     !((hdr->driver_status&0xf)==8 && hdr->status)){
++    errno=EIO;
++    return write_command ? TR_EWRITE : TR_EREAD;
++  }
++  if(exact_audio && hdr->resid){
++    errno=EIO;
++    return hdr->resid>0 ? TR_UNDERRUN : TR_OVERRUN;
++  }
++  errno=0;
++  return TR_OK;
++}
++
+ static int sgio_handle_scsi_cmd(cdrom_drive *d,
+ 				unsigned char *cmd,
+ 				unsigned int cmd_len, 
+@@ -369,7 +415,7 @@
+   struct sg_io_hdr hdr;
+ 
+   memset(&hdr,0,sizeof(hdr));
+-  memset(sense,0,sizeof(sense));
++  memset(sense,0,SG_MAX_SENSE);
+   memcpy(d->private_data->sg_buffer,cmd+cmd_len,in_size);
+ 
+   hdr.cmdp = cmd;
+@@ -391,14 +437,11 @@
+     
+     errno = 0;
+     status = ioctl(d->ioctl_fd, SG_IO, &hdr);
+-    if (status >= 0 && hdr.status){
+-      status = check_sbp_error(hdr.status,hdr.sbp);
+-      if(status) return status;
+-    }
+-    if (status < 0) return TR_EWRITE;
++    status=java_sgio_result(&hdr,status,1,0);
++    if(status) return status;
+   }
+ 
+-  if (!in_size | out_size) {
++  if (!in_size || out_size) {
+     hdr.dxfer_len = out_size;
+ 
+     if(bytecheck && d->interface != SGIO_SCSI_BUGGY1)
+@@ -406,13 +449,15 @@
+     else
+       hdr.dxfer_direction = out_size ? SG_DXFER_FROM_DEV : SG_DXFER_NONE;
+ 
++    /* Clear result fields before reusing the header for a second command. */
++    hdr.status=hdr.host_status=hdr.driver_status=hdr.sb_len_wr=0;
++    hdr.resid=0;
++    memset(sense,0,SG_MAX_SENSE);
+     errno = 0;
+     status = timed_ioctl(d,d->ioctl_fd, SG_IO, &hdr);
+-    if (status >= 0 && hdr.status){
+-      status = check_sbp_error(hdr.status,hdr.sbp);
+-      if(status) return status;
+-    }
+-    if (status < 0) return status;
++    status=java_sgio_result(&hdr,status,0,
++        bytecheck && out_size && out_size%CD_FRAMESIZE_RAW==0);
++    if(status) return status;
+   }
+ 
+   /* Failed/Partial DMA transfers occasionally get through.  Why?  No clue,
+@@ -1204,7 +1249,16 @@
+   
+   while(1) {
+ 
++    memset(sense,0,sizeof(sense));
+     if((err=map(d,(p?buffer:NULL),begin,sectors,sense))){
++      int saved_errno=errno;
++      /* A disconnected device must not be reset or polled repeatedly. */
++      if(saved_errno==ENODEV || saved_errno==ENXIO || saved_errno==EBADF){
++        cderror(d,"404: Optical drive disconnected or unavailable\n");
++        errno=saved_errno;
++        return(-404);
++      }
++      if(err<0 || err>TR_STREAMING)err=TR_UNKNOWN;
+       if(d->report_all){
+ 	char b[256];
+ 
+@@ -1250,6 +1304,7 @@
+ 	fprintf(stderr,"                 System error: %s\n",strerror(errno));
+       }
+       
++      errno=saved_errno;
+       switch(errno){
+       case EINTR:
+ 	usleep(100);
+@@ -1274,6 +1329,7 @@
+ #ifdef ENOMEDIUM
+       case ENOMEDIUM:
+ 	cderror(d,"404: No medium present\n");
++        errno=ENOMEDIUM;
+ 	return(-404);
+ #endif
+       default:
+--- a/paranoia/paranoia.c
++++ b/paranoia/paranoia.c
+@@ -2439,15 +2439,18 @@
+ 			    secread))<secread){
+ 
+ 	if(thisread<0){
++          if(errno==ENODEV || errno==ENXIO || errno==EBADF
+ #ifdef ENOMEDIUM
+-	  if(errno==ENOMEDIUM){
+-	    /* the one error we bail on immediately */
+-	    if(new)free_c_block(new);
+-	    if(buffer)free(buffer);
+-	    if(flags)free(flags);
+-	    return NULL;
+-	  }
++             || errno==ENOMEDIUM
+ #endif
++             ){
++            int saved_errno=errno;
++            if(new)free_c_block(new);
++            if(buffer)free(buffer);
++            if(flags)free(flags);
++            errno=saved_errno;
++            return NULL;
++          }
+ 	  thisread=0;
+ 	}
+ 
+@@ -2689,9 +2692,11 @@
+ 
+ 	/* Was the medium removed or the device closed out from
+ 	   under us? */
++        if(errno==ENODEV || errno==ENXIO || errno==EBADF
+ #ifdef ENOMEDIUM
+-	if(errno==ENOMEDIUM) return NULL;
++           || errno==ENOMEDIUM
+ #endif
++           ) return NULL;
+       
+       }
+     }
+--- a/buffering_write.c
++++ b/buffering_write.c
+@@ -31,6 +31,7 @@
+ 		if (bw_fd >= 0 && bw_pos > 0) {
+ 			if (blocking_write(bw_fd, bw_outbuf, bw_pos)) {
+ 				perror("write (in buffering_write, flushing)");
++                return(-1);
+ 			}
+ 		}
+ 		bw_fd  = fd;
+@@ -62,13 +63,17 @@
+  */
+ int buffering_close(int fd)
+ {
+-	if (fd == bw_fd && bw_pos > 0) {
+-		/* write out remaining data and clean up */
+-		if (blocking_write(fd, bw_outbuf, bw_pos)) {
+-			perror("write (in buffering_close)");
+-		}
+-		bw_fd  = -1;
+-		bw_pos = 0;
+-	}
+-	return(close(fd));
++    int saved_errno=0;
++    if (fd == bw_fd) {
++        if (bw_pos > 0 && blocking_write(fd, bw_outbuf, bw_pos))
++            saved_errno=errno ? errno : EIO;
++        bw_fd=-1;
++        bw_pos=0;
++    }
++    if(close(fd)<0 && !saved_errno) saved_errno=errno;
++    if(saved_errno){
++        errno=saved_errno;
++        return(-1);
++    }
++    return(0);
+ }
+--- a/version.h
++++ b/version.h
+@@ -7,5 +7,5 @@
+  ******************************************************************/
+ 
+ 
+-#define VERSIONNUM "10.2"
++#define VERSIONNUM "10.2-java.0.1"
+ #define VERSION "cdparanoia III release " VERSIONNUM " (September 11, 2008)\n"

@@ -1,0 +1,51 @@
+#!/bin/sh
+# Build the checked-in Debian patch series in isolation. No sudo/package install.
+set -eu
+root="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+cd "$root"
+case "${1:-}" in
+  ""|--install) ;;
+  *) echo "Usage: sh java/build.sh [--install]" >&2; exit 2 ;;
+esac
+[ "$(uname -s)" = Linux ] || { echo "Linux only in this development version." >&2; exit 1; }
+for tool in git patch make cc ar ranlib tar python3 sha256sum; do
+    command -v "$tool" >/dev/null || { echo "Missing build dependency: $tool" >&2; exit 1; }
+done
+commit="$(git rev-parse --verify HEAD)"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT HUP INT TERM
+# Archive one specific commit, independent of untracked files and local edits.
+git archive "$commit" | tar -x -C "$work"
+(
+    cd "$work"
+    while IFS= read -r patchfile || [ -n "$patchfile" ]; do
+        case "$patchfile" in ""|\#*) continue ;; esac
+        echo "Applying $patchfile"
+        patch --batch --forward -p1 < "debian/patches/$patchfile"
+    done < debian/patches/series
+    # The Debian tree includes the generated configure script; no autoconf fetch.
+    ./configure
+    make -j "${JOBS:-4}" lib
+    # Static link keeps the fork's libraries independent of system cdparanoia.
+    make cdparanoia STATIC=TRUE CFLAGS='-O2 -fsigned-char'
+    sh java/tests/run.sh
+    mkdir -p "$root/build-java"
+    install -m 0755 cdparanoia "$root/build-java/cdparanoia-java"
+)
+printf '%s\n' "$commit" > "$root/build-java/commit.txt"
+(cd "$root/build-java" && sha256sum cdparanoia-java > SHA256SUMS)
+if [ "${1:-}" = "--install" ]; then
+    # Explicit user-local install, never replace /usr/bin/cdparanoia or its libs.
+    public="$HOME/.local/bin/cdparanoia-java"
+    private="$HOME/.local/share/java-cdparanoia/bin"
+    mkdir -p "$(dirname "$public")" "$private"
+    install -m 0755 "$root/build-java/cdparanoia-java" "$public.new"
+    mv -f "$public.new" "$public"
+    # A private executable with the stock name makes the existing GUI opt-in.
+    install -m 0755 "$root/build-java/cdparanoia-java" "$private/cdparanoia.new"
+    mv -f "$private/cdparanoia.new" "$private/cdparanoia"
+    "$public" -V
+    echo "Installed: $public"
+    echo "GUI opt-in PATH: $private"
+fi
+echo "Build and tests complete: $root/build-java/cdparanoia-java"

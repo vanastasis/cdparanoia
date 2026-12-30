@@ -7,3 +7,4 @@
 07-jpmanfix.patch
 cdparanoia-force-progress-bar.diff
 0009-dh-autoconf-generate-config-files.patch
+0010-java-dev-safe-transport-progress.patch
