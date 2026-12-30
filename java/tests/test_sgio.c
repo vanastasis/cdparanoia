@@ -49,5 +49,9 @@ int main(void){
   d.java_adaptive=0;
   for(int i=0;i<300;i++)java_block_success(&d);
   assert(d.nsectors==1);
+  java_note_read(&d,10,100010);
+  java_note_read(&d,20,300020);
+  java_note_read(&d,0,900000);
+  assert(d.java_timed_reads==2 && d.java_read_us==400000 && d.java_max_read_us==300000 && d.java_slow_reads==1);
   puts("SG_IO: 13 regression cases plus adaptive request-size tests passed");
 }

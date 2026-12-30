@@ -30,32 +30,46 @@ git archive "$commit" | tar -x -C "$work"
     # Static link keeps the fork's libraries independent of system cdparanoia.
     make cdparanoia STATIC=TRUE CFLAGS="$opt -fsigned-char"
     sh java/tests/run.sh
+    cc -std=c99 "$opt" -Wall -Wextra -Werror java/ar-checksum.c -o java-ar-checksum
+    python3 java/tests/test_ar.py ./java-ar-checksum
     mkdir -p "$root/build-java"
     install -m 0755 cdparanoia "$root/build-java/cdparanoia-java"
+    install -m 0755 java-ar-checksum "$root/build-java/java-ar-checksum"
 )
 printf '%s\n' "$commit" > "$root/build-java/commit.txt"
 printf '%s\n' "$opt" > "$root/build-java/optimization.txt"
-(cd "$root/build-java" && sha256sum cdparanoia-java > SHA256SUMS)
+(cd "$root/build-java" && sha256sum cdparanoia-java java-ar-checksum > SHA256SUMS)
 if [ "${1:-}" = "--install" ]; then
     # Explicit user-local install, never replace /usr/bin/cdparanoia or its libs.
     public="$HOME/.local/bin/cdparanoia-java"
     private="$HOME/.local/share/java-cdparanoia/bin"
     mkdir -p "$(dirname "$public")" "$private"
-    # Preserve the tested baseline on the first upgrade.
-    if [ -x "$public" ] && "$public" -V 2>&1 | grep -q '10.2-java.0.1 ' &&
-       [ ! -e "$public-0.1" ]; then
-        install -m 0755 "$public" "$public-0.1"
-        echo "Preserved baseline: $public-0.1"
+    # O3 is deliberately separate: never replace the default O2 binary.
+    if [ "$opt" = "-O3" ]; then
+        install -m 0755 "$root/build-java/cdparanoia-java" "$public-0.3-O3.new"
+        mv -f "$public-0.3-O3.new" "$public-0.3-O3"
+        "$public-0.3-O3" -V
+        echo "Installed experimental O3: $public-0.3-O3 (default unchanged)"
+    else
+        for ver in 0.1 0.2; do
+            if [ -x "$public" ] && "$public" -V 2>&1 | grep -Fq "10.2-java.$ver " &&
+               [ ! -e "$public-$ver" ]; then
+                install -m 0755 "$public" "$public-$ver"
+                echo "Preserved baseline: $public-$ver"
+            fi
+        done
+        install -m 0755 "$root/build-java/cdparanoia-java" "$public-0.3.new"
+        mv -f "$public-0.3.new" "$public-0.3"
+        install -m 0755 "$root/build-java/cdparanoia-java" "$public.new"
+        mv -f "$public.new" "$public"
+        install -m 0755 "$root/build-java/cdparanoia-java" "$private/cdparanoia.new"
+        mv -f "$private/cdparanoia.new" "$private/cdparanoia"
+        "$public" -V
+        echo "Installed: $public"
+        echo "GUI opt-in PATH: $private"
     fi
-    install -m 0755 "$root/build-java/cdparanoia-java" "$public-0.2.new"
-    mv -f "$public-0.2.new" "$public-0.2"
-    install -m 0755 "$root/build-java/cdparanoia-java" "$public.new"
-    mv -f "$public.new" "$public"
-    # A private executable with the stock name makes the existing GUI opt-in.
-    install -m 0755 "$root/build-java/cdparanoia-java" "$private/cdparanoia.new"
-    mv -f "$private/cdparanoia.new" "$private/cdparanoia"
-    "$public" -V
-    echo "Installed: $public"
-    echo "GUI opt-in PATH: $private"
+    # Both builds use the same independently tested checksum algorithm.
+    install -m 0755 "$root/build-java/java-ar-checksum" "$(dirname "$public")/java-ar-checksum.new"
+    mv -f "$(dirname "$public")/java-ar-checksum.new" "$(dirname "$public")/java-ar-checksum"
 fi
 echo "Build and tests complete: $root/build-java/cdparanoia-java"

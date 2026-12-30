@@ -1,0 +1,112 @@
+Description: JAVA 0.3 bounded SG buffer probing and cumulative transport latency metrics
+Forwarded: not-needed
+Author: JAVA Computers development
+
+--- a/main.c
++++ b/main.c
+@@ -390,6 +390,7 @@
+     "\"speed_control_disabled\":%d,\"block_sectors\":%d,\"block_ceiling\":%d,"
+     "\"read_commands\":%llu,\"raw_sectors\":%llu,\"transport_faults\":%llu,"
+     "\"short_reads\":%llu,\"block_reductions\":%llu,\"block_increases\":%llu,"
++    "\"read_us\":%llu,\"max_read_us\":%llu,\"slow_reads\":%llu,\"timed_reads\":%llu,\"requested_sectors\":%llu,"
+     "\"read_callbacks\":%llu,\"verify_callbacks\":%llu,\"edge_fixups\":%llu,"
+     "\"atom_fixups\":%llu,\"scratch_callbacks\":%llu,\"repair_callbacks\":%llu,"
+     "\"skip_callbacks\":%llu,\"drift_callbacks\":%llu,\"backoff_callbacks\":%llu,"
+@@ -399,6 +400,7 @@
+     java_speed_disabled,drive->nsectors,drive->java_block_ceiling,
+     drive->java_read_commands,drive->java_raw_sectors,drive->java_transport_errors,
+     drive->java_short_reads,drive->java_block_reductions,drive->java_block_increases,
++    drive->java_read_us,drive->java_max_read_us,drive->java_slow_reads,drive->java_timed_reads,drive->java_requested_sectors,
+     java_callbacks[0],java_callbacks[1],java_callbacks[2],java_callbacks[3],
+     java_callbacks[4],java_callbacks[5],java_callbacks[6],java_callbacks[7],
+     java_callbacks[8],java_callbacks[9],java_callbacks[10],java_callbacks[11],
+@@ -1165,6 +1167,7 @@
+       d->java_clean_reads=0;
+       d->java_read_commands=d->java_raw_sectors=d->java_transport_errors=0;
+       d->java_short_reads=d->java_block_reductions=d->java_block_increases=0;
++      d->java_read_us=d->java_max_read_us=d->java_slow_reads=d->java_timed_reads=d->java_requested_sectors=0;
+     }
+   }
+   if(force_cdrom_speed==0)force_cdrom_speed=-1;
+--- a/version.h
++++ b/version.h
+@@ -7,5 +7,5 @@
+  ******************************************************************/
+ 
+ 
+-#define VERSIONNUM "10.2-java.0.2"
++#define VERSIONNUM "10.2-java.0.3"
+ #define VERSION "cdparanoia III release " VERSIONNUM " (September 11, 2008)\n"
+--- a/interface/cdda_interface.h
++++ b/interface/cdda_interface.h
+@@ -104,6 +104,7 @@
+      Limits never exceed the allocated read buffer. */
+   int java_adaptive, java_block_ceiling, java_clean_reads;
+   unsigned long long java_read_commands, java_raw_sectors, java_transport_errors;
++  unsigned long long java_read_us, java_max_read_us, java_slow_reads, java_timed_reads, java_requested_sectors;
+   unsigned long long java_short_reads, java_block_reductions, java_block_increases;
+ 
+ } cdrom_drive;
+--- a/interface/scsi_interface.c
++++ b/interface/scsi_interface.c
+@@ -55,7 +55,7 @@
+   do {
+     cur <<= 1; reserved = cur * (1<<9);
+     err = ioctl(d->cdda_fd, SG_SET_RESERVED_SIZE, &reserved);
+-  } while(err >= 0 && (cur*(1<<9) < 0x40000000));
++  } while(err >= 0 && (cur*(1<<9) < (getenv("CDDA_IGNORE_BUFSIZE_LIMIT") ? 0x40000000 : 65536)));
+   if(ioctl(d->cdda_fd, SG_GET_RESERVED_SIZE, &reserved)<0 || reserved<CD_FRAMESIZE_RAW)
+     reserved=MAX_BIG_BUFF_SIZE; /* bounded by userspace allocation below */
+ 
+@@ -1264,6 +1264,22 @@
+   }
+ }
+ 
++/* Time the existing read operation without issuing additional drive commands.
++   Restore errno after clock sampling; just count completed timing samples. */
++static unsigned long long java_monotonic_us(void){
++  struct timespec now;
++  if(clock_gettime(CLOCK_MONOTONIC,&now)!=0)return 0;
++  return (unsigned long long)now.tv_sec*1000000ULL+now.tv_nsec/1000;
++}
++static void java_note_read(cdrom_drive *d,unsigned long long start,unsigned long long end){
++  unsigned long long us;
++  if(!start || end<start)return;
++  us=end-start;
++  d->java_timed_reads++;
++  d->java_read_us+=us;
++  if(us>d->java_max_read_us)d->java_max_read_us=us;
++  if(us>=250000)d->java_slow_reads++;
++}
+ static long scsi_read_map (cdrom_drive *d, void *p, long begin, long sectors,
+ 			   int (*map)(cdrom_drive *, void *, long, long, 
+ 				      unsigned char *)){
+@@ -1280,8 +1296,18 @@
+   while(1) {
+ 
+     memset(sense,0,sizeof(sense));
+-    if(d->java_block_ceiling && p)d->java_read_commands++;
+-    if((err=map(d,(p?buffer:NULL),begin,sectors,sense))){
++    if(d->java_block_ceiling && p){
++      unsigned long long stamp=java_monotonic_us();
++      int before_errno=errno;
++      d->java_read_commands++;
++      d->java_requested_sectors+=sectors;
++      errno=before_errno;
++      err=map(d,buffer,begin,sectors,sense);
++      before_errno=errno;
++      java_note_read(d,stamp,java_monotonic_us());
++      errno=before_errno;
++    }else err=map(d,(p?buffer:NULL),begin,sectors,sense);
++    if(err){
+       int saved_errno=errno;
+       /* A disconnected device must not be reset or polled repeatedly. */
+       if(saved_errno==ENODEV || saved_errno==ENXIO || saved_errno==EBADF){
+@@ -1362,6 +1388,7 @@
+ 	  cdmessage(d,b);
+ 	}
+ 	sectors--;
++        if(d->java_adaptive && sectors>d->nsectors)sectors=d->nsectors;
+ 	continue;
+ #ifdef ENOMEDIUM
+       case ENOMEDIUM:

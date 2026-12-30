@@ -28,9 +28,11 @@ assert len(diag)==1 and diag[0]["event"]=="reader_done"
 assert diag[0]["requested_speed"]==8 and diag[0]["speed_changes"]==2
 assert diag[0]["transport_faults"]==6 and diag[0]["block_sectors"]==27
 assert diag[0]["speed_control_disabled"]==1
+assert diag[0]["read_us"]==diag[0]["timed_reads"]==0
+
 print("JSON progress and diagnostics: passed")
 PY
-./cdparanoia -V 2>&1 | grep -F '10.2-java.0.2'
+./cdparanoia -V 2>&1 | grep -F '10.2-java.0.3'
 ./cdparanoia --help | grep -F -- '--java-progress'
 ./cdparanoia --help | grep -F -- '--java-adaptive'
 ./cdparanoia --help | grep -F -- '--java-diagnostics'
